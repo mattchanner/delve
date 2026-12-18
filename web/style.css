@@ -1,0 +1,89 @@
+:root {
+  --page: #0F1720;
+  --panel: #1A2633;
+  --line: #2C3E50;
+  --ink: #E3ECF2;
+  --muted: #8FA5B8;
+  --teal: #5FC6B4;
+  --coral: #F47A60;
+  --amber: #F6C9A0;
+  --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 15px/1.5 system-ui, sans-serif;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: var(--teal); }
+kbd { font-family: var(--mono); font-size: 0.85em; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0 0.3em; }
+
+button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.2rem 0.7rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--teal); }
+
+.bar { display: flex; align-items: baseline; gap: 1.2rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--line); }
+.bar h1 { margin: 0; font-size: 1.3rem; color: var(--teal); }
+.bar p { margin: 0; color: var(--muted); }
+.status { margin-left: auto !important; white-space: nowrap; }
+.status[data-state="failed"] { color: var(--coral); }
+
+.layout { flex: 1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); min-height: 0; }
+
+.game { display: flex; flex-direction: column; padding: 0.75rem; gap: 0.5rem; min-width: 0; overflow: auto; }
+.map-box { flex: none; }
+#map { display: block; outline: none; border: 1px solid var(--line); border-radius: 6px; }
+#map:focus { border-color: var(--teal); }
+.hud p { margin: 0.25rem 0; }
+.stats { font-family: var(--mono); color: var(--amber); }
+.log { list-style: none; margin: 0; padding: 0; font-family: var(--mono); font-size: 0.9rem; min-height: 9em; }
+.log li { color: var(--muted); }
+.log li:last-child { color: var(--ink); }
+.log li.problem { color: var(--coral); }
+.hint { background: var(--panel); border-left: 3px solid var(--teal); padding: 0.4rem 0.6rem; border-radius: 4px; }
+.keys, .seed { color: var(--muted); font-size: 0.85rem; }
+
+.mods { display: flex; flex-direction: column; border-left: 1px solid var(--line); min-width: 0; min-height: 0; }
+.files { display: flex; flex-wrap: wrap; gap: 0.2rem 0.6rem; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--line); font-size: 0.85rem; }
+.files .group { display: flex; gap: 0.2rem; align-items: center; flex-wrap: wrap; }
+.files .folder { color: var(--muted); margin-right: 0.1rem; }
+.files button { padding: 0.05rem 0.45rem; font-family: var(--mono); font-size: 0.8rem; }
+.files button[aria-current="true"] { border-color: var(--teal); background: #1B3B3A; }
+.files button[data-state="errors"]::after { content: " ●"; color: var(--coral); }
+.files button[data-state="failed"]::after { content: " ●"; color: var(--amber); }
+.files button[data-edited="true"] { font-style: italic; }
+.file-tools { display: flex; gap: 0.4rem; align-items: center; padding: 0.35rem 0.75rem; font-size: 0.85rem; }
+.file-state { margin-right: auto; color: var(--muted); }
+.file-state[data-state="live"] { color: var(--teal); }
+.file-state[data-state="errors"] { color: var(--coral); }
+.file-state[data-state="failed"] { color: var(--amber); }
+.editor { flex: 1; min-height: 0; overflow: hidden; }
+.editor .cm-editor { height: 100%; }
+
+.console { border-top: 1px solid var(--line); background: var(--panel); }
+.console-output { margin: 0; padding: 0.4rem 0.75rem; max-height: 9rem; min-height: 3rem; overflow: auto; font: 0.85rem/1.4 var(--mono); color: var(--muted); white-space: pre-wrap; }
+.console-output .entry { color: var(--ink); }
+.console-output .error { color: var(--coral); }
+.console-entry { display: flex; gap: 0.4rem; padding: 0.35rem 0.75rem 0.5rem; font-family: var(--mono); color: var(--teal); }
+.console-entry input { flex: 1; font: 0.9rem var(--mono); color: var(--ink); background: var(--page); border: 1px solid var(--line); border-radius: 4px; padding: 0.2rem 0.4rem; }
+
+@media (max-width: 900px) {
+  body { height: auto; }
+  .layout { grid-template-columns: 1fr; }
+  .editor { height: 60vh; }
+}
