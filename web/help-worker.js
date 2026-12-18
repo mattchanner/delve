@@ -2,7 +2,7 @@
 // quick while the game worker runs a turn. Requests are { id, op, ... } with op one of
 // builtInFiles, setFiles, setFile, check, complete, hover, signature, format.
 
-import { dotnet } from './_framework/dotnet.js';
+import { dotnet } from './_framework/dotnet.js?v=dev';
 
 let exports = null;
 const waiting = [];

@@ -40,11 +40,14 @@ running.
 your own, so a run replays from its seed). The editor completes and explains all of it.
 
 The console under the editor runs Smolt against the live game: `world.spawnNear("ogre", player)`,
-`player.hp = 99`.
+`player.hp = 99`. A kind or hook registered there lasts until the next run, or until a file
+registering the same kind is edited.
 
-A broken mod can't break the game. A runtime error is shown with its file and line and that
-monster skips its turn; a runaway loop stops at 200,000 steps (64 MB of memory, 250 calls deep);
-mods can't reach files, the network or .NET. Your edits are kept in the browser, with
+A broken mod can't break the game. A runtime error is shown above the editor with its file, line
+and calls, and that kind of monster skips the rest of the turn; a runaway loop stops at 200,000
+steps (64 MB of memory, 250 calls deep); mods can't reach files, the network or .NET, and can't
+`sleep`. Mods register content only as a file loads, never during play. A file with errors
+leaves its last good version running, after a reload too. Your edits are kept in the browser, with
 "Reset file" and "Reset all" to go back.
 
 ## How it embeds Smolt

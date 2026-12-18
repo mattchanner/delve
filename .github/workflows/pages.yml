@@ -25,6 +25,8 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet test Delve.slnx
       - run: dotnet publish src/Delve.Web -c Release -o .publish
+      # Stamp the page's scripts with the commit, so a returning browser fetches them afresh.
+      - run: sed -i "s/?v=dev/?v=${GITHUB_SHA::12}/g" .publish/wwwroot/*.html .publish/wwwroot/*.js
       - uses: actions/upload-pages-artifact@v5
         with:
           path: .publish/wwwroot

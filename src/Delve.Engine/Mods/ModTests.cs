@@ -20,7 +20,9 @@ public static class ModTests
                 Imports = ImportPolicy.Scripts,
                 Prepare = smolt =>
                 {
-                    GameHost.Configure(smolt, new Registrar());
+                    Registrar registrar = new();
+                    registrar.Begin("(test)");
+                    GameHost.Configure(smolt, registrar);
                     foreach ((string path, string text) in files)
                         smolt.AddScript(path, text);
                 },

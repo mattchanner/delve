@@ -24,6 +24,15 @@ public sealed class ModRuntime : IModHooks
     private readonly HashSet<string> loggedThisTurn = [];
     private int loggedTurn = -1;
     private StringBuilder? consoleOutput;
+
+    // What console entries registered this run, as one pseudo-file loaded after every file.
+    private const string ConsoleFile = "(console)";
+    private Registrations console = Registrations.Empty;
+
+    // The functions that failed this turn, not called again until the next: a runaway act costs
+    // the step limit once a turn, not once for every monster of its kind.
+    private readonly HashSet<object> failedThisTurn = new(ReferenceEqualityComparer.Instance);
+    private int failedTurn = -1;
     private World? world;
 
     // Whether the last Call reported an error instead of returning.
@@ -74,6 +83,8 @@ public sealed class ModRuntime : IModHooks
     /// <summary>Starts a new run from a seed with the mods as they are.</summary>
     public void NewGame(int seed)
     {
+        console = Registrations.Empty;
+        Content.Remove(ConsoleFile);
         world = new World(seed, Content, this);
         world.Start();
     }
@@ -118,11 +129,15 @@ public sealed class ModRuntime : IModHooks
         smolt.ShowExpressionValues = true;
         try
         {
-            registrar.Begin("(console)");
+            registrar.Begin(ConsoleFile);
             smolt.Run(entry);
             Registrations made = registrar.End();
             if (!smolt.HasError && !smolt.HasRuntimeError && !IsEmpty(made))
-                Content.Replace("(console) " + Guid.NewGuid(), made);
+            {
+                console = Merged(console, made);
+                SetConsole();
+            }
+            world?.Sweep();
             foreach (Diagnostic diagnostic in smolt.Diagnostics.Where(d => !d.IsWarning))
                 consoleOutput.AppendLine(diagnostic.ToString());
             return consoleOutput.ToString();
@@ -172,6 +187,7 @@ public sealed class ModRuntime : IModHooks
             LevelBuilder builder = new(level, world.Random);
             string file = Content.FileOfGenerator ?? "?";
             Call(file, generator.Generate, builder);
+            builder.Built = true;
             string? invalid = lastCallFailed ? null : Invalid(builder);
             if (invalid != null)
                 Report(new ModProblem(file, 0, 0, invalid, [], true));
@@ -259,17 +275,62 @@ public sealed class ModRuntime : IModHooks
             return false;
         }
         Content.Replace(path, registrations);
+        GiveWayTo(registrations);
         problems.Remove(path);
         return true;
     }
+
+    // The console's registrations, after every file's.
+    private void SetConsole()
+    {
+        Content.Remove(ConsoleFile);
+        if (!IsEmpty(console))
+            Content.Replace(ConsoleFile, console);
+    }
+
+    // A file loaded after a console entry is the newer definition of what it registers.
+    private void GiveWayTo(Registrations file)
+    {
+        if (IsEmpty(console))
+            return;
+        console = new Registrations(
+            console.Monsters.Where(m => !file.Monsters.ContainsKey(m.Key)).ToDictionary(),
+            console.Items.Where(i => !file.Items.ContainsKey(i.Key)).ToDictionary(),
+            file.Generator == null ? console.Generator : null,
+            console.Hooks
+        );
+        SetConsole();
+    }
+
+    private static Registrations Merged(Registrations old, Registrations made) =>
+        new(
+            old.Monsters.Concat(made.Monsters)
+                .GroupBy(m => m.Key)
+                .ToDictionary(g => g.Key, g => g.Last().Value),
+            old.Items.Concat(made.Items)
+                .GroupBy(i => i.Key)
+                .ToDictionary(g => g.Key, g => g.Last().Value),
+            made.Generator ?? old.Generator,
+            [.. old.Hooks, .. made.Hooks]
+        );
 
     // Calls a mod's function for the game; an error is reported on the file, and gives nil.
     private object? Call(string? file, ScriptValue function, params object?[] arguments)
     {
         lastCallFailed = true;
+        int turn = world?.Turn ?? -1;
+        if (turn != failedTurn)
+        {
+            failedThisTurn.Clear();
+            failedTurn = turn;
+        }
+        if (failedThisTurn.Contains(function))
+            return null;
+        failedThisTurn.Add(function);
         try
         {
             object? result = smolt.Call(function, arguments);
+            failedThisTurn.Remove(function);
             lastCallFailed = false;
             return result;
         }

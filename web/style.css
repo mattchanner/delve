@@ -72,6 +72,12 @@ button:hover { border-color: var(--teal); }
 .file-state[data-state="live"] { color: var(--teal); }
 .file-state[data-state="errors"] { color: var(--coral); }
 .file-state[data-state="failed"] { color: var(--amber); }
+.file-problems { margin: 0; padding: 0.3rem 0.75rem; list-style: none; max-height: 7rem; overflow: auto; border-bottom: 1px solid var(--line); font: 0.85rem/1.4 var(--mono); color: var(--muted); }
+.file-problems[hidden] { display: none; }
+.file-problems .message { color: var(--amber); }
+.file-problems .frame { padding-left: 1.5rem; }
+.file-problems button { all: unset; cursor: pointer; }
+.file-problems button:hover, .file-problems button:focus-visible { text-decoration: underline; }
 .editor { flex: 1; min-height: 0; overflow: hidden; }
 .editor .cm-editor { height: 100%; }
 

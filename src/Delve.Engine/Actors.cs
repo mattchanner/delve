@@ -50,7 +50,7 @@ public sealed class Player : Actor
 
     internal readonly List<Item> inventory = [];
 
-    public Player() => StartWith(MaxHp);
+    internal Player() => StartWith(MaxHp);
 
     public override int MaxHp => 20;
     public override int Attack => 3;

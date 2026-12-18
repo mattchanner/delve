@@ -218,6 +218,12 @@ public sealed class World
     {
         if (IsOver)
             return false;
+        if (Player.IsDead)
+        {
+            // Killed outside a monster's turn (a hook or the console): that ends it, not the command.
+            Sweep();
+            return true;
+        }
         bool took = command switch
         {
             MoveCommand move => PlayerMove(move.Direction),
@@ -240,6 +246,7 @@ public sealed class World
             FieldOfView.Compute(Map, Player.Pos, SightRadius);
             Turn++;
             hooks.Raise("turn", Turn);
+            Sweep();
         }
         return true;
     }
@@ -326,7 +333,7 @@ public sealed class World
     }
 
     /// <summary>Removes the dead (raising "kill"), and ends the game if the player is one.</summary>
-    private void Sweep()
+    internal void Sweep()
     {
         foreach (Monster dead in monsters.Where(m => m.IsDead).ToArray())
         {
