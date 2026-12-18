@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- Delve in the browser: the engine and Smolt on .NET's WebAssembly runtime, called from the
+       page's web workers. Publish with: dotnet publish src/Delve.Web -c Release -o .publish -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Delve.Engine\Delve.Engine.csproj" />
+  </ItemGroup>
+
+  <!-- Scripts reach the game's types by reflection, which the trimmer can't see: Smolt and the
+       engine are kept whole, and the trimmer's warnings about that reflection are left out. -->
+  <PropertyGroup>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <TrimmerRootAssembly Include="Smolt" />
+    <TrimmerRootAssembly Include="Smolt.Modules" />
+    <TrimmerRootAssembly Include="Delve.Engine" />
+    <TrimmerRootAssembly Include="Delve.Web" />
+  </ItemGroup>
+
+  <!-- The page (web/) is served beside _framework/. -->
+  <ItemGroup>
+    <Content
+      Include="..\..\web\**\*"
+      Link="wwwroot\%(RecursiveDir)%(Filename)%(Extension)"
+      CopyToPublishDirectory="PreserveNewest"
+    />
+  </ItemGroup>
+</Project>

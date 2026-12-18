@@ -98,7 +98,7 @@ The page (glyphs drawn on a canvas; editor and console are CodeMirror, as in the
 |  #......r...#...#   Dagger, Potion  | monster("goblin", {                   |
 |  ########...#####                   |     glyph: "g", colour: "green",      |
 |                                     |     hp: 7, attack: 2,                 |
-|  The goblin hits you (2).           |     act: (self, world) => {           |
+|  The goblin hits you (2).           |     act: (me, world) => {           |
 |  You hit the rat (3).               |         ...                           |
 |                                     |     }                                 |
 |  Try: make goblins flee below half  | })                                    |
@@ -176,9 +176,9 @@ import "lib/ai.smolt" as ai;
 monster("goblin", {
     glyph: "g", colour: "green",
     hp: 7, attack: 2, speed: 1,
-    act: (self, world) => {
-        if (self.hp < self.maxHp / 2) return ai.flee(self, world.player, world);
-        ai.chase(self, world.player, world);
+    act: (me, world) => {
+        if (me.hp < me.maxHp / 2) return ai.flee(me, world.player, world);
+        ai.chase(me, world.player, world);
     },
 })
 ```
