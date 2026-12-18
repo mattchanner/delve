@@ -1,0 +1,43 @@
+# Publishes the game to GitHub Pages from main: the browser build (src/Delve.Web) with the page
+# (web/) beside its _framework/. Pages must be set to deploy from GitHub Actions in the
+# repository's settings.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test Delve.slnx
+      - run: dotnet publish src/Delve.Web -c Release -o .publish
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .publish/wwwroot
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
