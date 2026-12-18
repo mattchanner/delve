@@ -2,5 +2,7 @@
   <!-- The game and its mod runtime: no browser code, so tests and any host can use it. -->
   <ItemGroup>
     <PackageReference Include="Smolt" Version="$(SmoltVersion)" />
+    <InternalsVisibleTo Include="Delve.Tests" />
+    <InternalsVisibleTo Include="Delve.Web" />
   </ItemGroup>
 </Project>
