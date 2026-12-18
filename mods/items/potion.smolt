@@ -1,0 +1,11 @@
+// A potion heals 8.
+item("potion", {
+    name: "potion of healing",
+    glyph: "!",
+    colour: "red",
+    onUse: (item, user, world) => {
+        user.hp += 8
+        world.message("You feel better.")
+        return true
+    },
+})

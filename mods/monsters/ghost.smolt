@@ -1,0 +1,20 @@
+// Ghosts drift through walls towards you once you are within ten tiles.
+import "lib/ai" as ai
+
+fun act(me, world) {
+    let player = world.player
+    if (ai.adjacent(me, player)) return world.attack(me, player)
+    if (me.pos.distanceTo(player.pos) <= 10) world.moveThrough(me, me.pos.directionTo(player.pos))
+}
+
+monster("ghost", { glyph: "G", colour: "silver", hp: 6, attack: 3, act: act })
+
+fun testGhostPassesWalls() {
+    let world = testWorld()
+    let ghost = world.spawnAt("ghost", Position(10, 1))
+    // The room's top wall is at y = 0; from (10, 1) towards (10, 10) is down, so take it up and back.
+    world.moveThrough(ghost, Direction.North)
+    assert(ghost.pos.y == 0, "a ghost can stand in a wall")
+    act(ghost, world)
+    assert(ghost.pos.y == 1)
+}

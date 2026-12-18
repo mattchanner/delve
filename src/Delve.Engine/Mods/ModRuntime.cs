@@ -145,7 +145,7 @@ public sealed class ModRuntime : IModHooks
     public void Raise(string evt, params object?[] args)
     {
         foreach ((string file, ScriptValue handler) in Content.HooksWithFiles(evt).ToArray())
-            Call(file, handler, args);
+            Call(file, handler, [.. args, World]);
     }
 
     public bool Use(Item item, Actor user)

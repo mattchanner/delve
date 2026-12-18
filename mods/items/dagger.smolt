@@ -1,0 +1,16 @@
+// A throwing dagger: hits the nearest monster you can see for 4.
+item("dagger", {
+    name: "throwing dagger",
+    glyph: "/",
+    colour: "silver",
+    onUse: (item, user, world) => {
+        let target = world.monstersNear(user.pos, 8).find(m => world.canSee(user, m.pos))
+        if (target == nil) {
+            world.message("There's nothing to throw it at.")
+            return false
+        }
+        world.message("You throw the dagger.")
+        world.attack(user, target, 4)
+        return true
+    },
+})

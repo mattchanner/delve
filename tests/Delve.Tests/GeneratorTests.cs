@@ -109,7 +109,7 @@ public class GeneratorTests
         ModRuntime runtime = Start(
             ("levels/generate.smolt", OneRoom),
             ("items/potion.smolt", Potion),
-            ("hooks/h.smolt", """on("pickUp", (item, who) => print("got " + item.kind))""")
+            ("hooks/h.smolt", """on("pickUp", (item, who, world) => print("got " + item.kind))""")
         );
         World world = runtime.World;
         world.Teleport(world.Player, new Position(4, 3));
@@ -209,7 +209,7 @@ public class GeneratorTests
     public void Enter_level_hook_raised()
     {
         ModRuntime runtime = Start(
-            ("hooks/h.smolt", """on("enterLevel", (n) => print("floor " + n))""")
+            ("hooks/h.smolt", """on("enterLevel", (n, world) => print("floor " + n))""")
         );
 
         GoDown(runtime.World);

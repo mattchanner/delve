@@ -1,0 +1,19 @@
+// Ogres are slow and hit very hard: they act every other turn. They only appear deep down.
+import "lib/ai" as ai
+
+fun act(me, world) {
+    me.state["resting"] = !(me.state["resting"] ?? false)
+    if (me.state["resting"]) return
+    if (world.canSee(me, world.player.pos)) ai.chase(me, world.player, world)
+}
+
+monster("ogre", { glyph: "O", colour: "orange", hp: 20, attack: 6, act: act })
+
+fun testOgreActsEveryOtherTurn() {
+    let world = testWorld()
+    let ogre = world.spawnAt("ogre", Position(14, 10))
+    act(ogre, world)
+    assert(ogre.pos == Position(14, 10), "it rests first")
+    act(ogre, world)
+    assert(ogre.pos == Position(13, 10))
+}

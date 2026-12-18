@@ -1,0 +1,32 @@
+// Archers keep three tiles away and shoot when they can see you.
+import "lib/ai" as ai
+
+const range = 3
+
+fun act(me, world) {
+    let player = world.player
+    if (!world.canSee(me, player.pos)) return ai.wander(me, world)
+    if (me.pos.distanceTo(player.pos) <= range + 1 and world.random.chance(0.6)) {
+        world.message("The archer shoots.")
+        return world.attack(me, player)
+    }
+    ai.keepDistance(me, player, world, range)
+}
+
+monster("archer", { glyph: "a", colour: "cyan", hp: 5, attack: 2, act: act })
+
+fun testArcherBacksAway() {
+    let world = testWorld()
+    let archer = world.spawnAt("archer", Position(11, 10))
+    // Shooting is by chance; backing away happens whenever it doesn't shoot.
+    let before = world.player.hp
+    act(archer, world)
+    assert(world.player.hp < before or archer.pos.distanceTo(world.player.pos) == 2)
+}
+
+fun testArcherClosesInFromAfar() {
+    let world = testWorld()
+    let archer = world.spawnAt("archer", Position(10, 2))
+    act(archer, world)
+    assert(archer.pos.distanceTo(world.player.pos) == 7)
+}

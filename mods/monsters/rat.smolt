@@ -1,0 +1,23 @@
+// Rats wander about, and bite you if you stand next to one.
+import "lib/ai" as ai
+
+fun act(me, world) {
+    if (ai.adjacent(me, world.player)) world.attack(me, world.player)
+    else ai.wander(me, world)
+}
+
+monster("rat", { glyph: "r", colour: "brown", hp: 3, attack: 1, act: act })
+
+fun testRatBitesWhenNext() {
+    let world = testWorld()
+    let rat = world.spawnAt("rat", Position(9, 10))
+    act(rat, world)
+    assert(world.player.hp == world.player.maxHp - 1, "a rat bites for 1")
+}
+
+fun testRatWandersOtherwise() {
+    let world = testWorld()
+    let rat = world.spawnAt("rat", Position(3, 3))
+    act(rat, world)
+    assert(rat.pos.distanceTo(Position(3, 3)) <= 1)
+}

@@ -1,0 +1,53 @@
+// Builds each floor: rooms joined by corridors, the player in the first room, the stairs in the
+// last, and monsters and items that get tougher further down. A change here applies from the
+// next floor you reach.
+
+// Which monsters each floor (1 to 5) picks from; a kind listed twice comes twice as often.
+const monstersByFloor = [
+    ["rat", "rat", "goblin"],
+    ["rat", "goblin", "goblin", "archer"],
+    ["goblin", "archer", "slime", "ghost"],
+    ["archer", "slime", "ghost", "ogre"],
+    ["slime", "ghost", "ogre", "ogre"],
+]
+
+const itemKinds = ["potion", "potion", "dagger", "teleport", "bomb"]
+
+// Whether two rooms touch, leaving a wall between them.
+fun overlaps(a, b) {
+    return a.x <= b.x + b.w + 1 and b.x <= a.x + a.w + 1 and a.y <= b.y + b.h + 1 and b.y <= a.y + a.h + 1
+}
+
+// A random spot inside a room.
+fun somewhere(room, random) {
+    return Position(room.x + random.int(0, room.w - 1), room.y + random.int(0, room.h - 1))
+}
+
+fun generate(level) {
+    let random = level.random
+    let rooms = []
+    for (let i in range(300)) {
+        if (rooms.count >= 8) break
+        let w = random.int(5, 12)
+        let h = random.int(4, 7)
+        let room = { x: random.int(1, level.width - w - 2), y: random.int(1, level.height - h - 2), w: w, h: h }
+        if (!rooms.any(other => overlaps(other, room))) rooms.add(room)
+    }
+
+    let centres = rooms.map(room => level.room(room.x, room.y, room.w, room.h))
+    for (let i in range(1, centres.count)) level.corridor(centres[i - 1], centres[i])
+
+    level.placePlayer(centres[0])
+    if (level.number < 5) level.placeStairs(centres[-1])
+
+    let kinds = monstersByFloor[level.number - 1]
+    for (let i, room in rooms) {
+        if (i == 0) continue
+        for (let n in range(random.int(1, 1 + (level.number / 2).floor()))) {
+            level.spawn(random.pick(kinds), somewhere(room, random))
+        }
+        if (random.chance(0.5)) level.placeItem(random.pick(itemKinds), somewhere(room, random))
+    }
+}
+
+generator({ generate: generate })
