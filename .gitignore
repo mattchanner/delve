@@ -1,0 +1,7 @@
+.superpowers/
+bin/
+obj/
+.publish/
+node_modules/
+*.user
+.vs/
