@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Delve.Engine/Delve.Engine.csproj" />
+    <Project Path="src/Delve.Web/Delve.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Delve.Tests/Delve.Tests.csproj" />

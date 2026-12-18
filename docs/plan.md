@@ -334,8 +334,8 @@ Answers the design's three risks before the game is built. Results go in `docs/f
 ### Task 8: Built-in mods, their tests, and the host description
 
 **Files:**
-- Create: `mods/lib/ai.smolt` (`chase(self, target, world)`, `flee`, `wander`,
-  `keepDistance(self, target, world, range)`), `mods/monsters/{rat,goblin,archer,slime,ghost,ogre}.smolt`,
+- Create: `mods/lib/ai.smolt` (`chase(me, target, world)`, `flee`, `wander`,
+  `keepDistance(me, target, world, range)`), `mods/monsters/{rat,goblin,archer,slime,ghost,ogre}.smolt`,
   `mods/items/{potion,dagger,teleport,bomb,amulet}.smolt`, `mods/levels/generate.smolt`,
   `mods/hooks/examples.smolt` (kill heals the player 1 with 20% chance; a message on entering
   each floor), `src/Delve.Engine/Mods/BuiltInMods.cs` (`IReadOnlyDictionary<string, string> Load()`

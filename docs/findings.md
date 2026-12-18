@@ -12,3 +12,20 @@ Delve and is input for a later Smolt release.
    function expects, and `smolt-host.json` doesn't carry that link.
 3. **Named arguments only reach script functions.** `world.spawn("goblin", near: player)` can't
    call a .NET method, so Delve's API has `spawnAt(kind, pos)` and `spawnNear(kind, actor)`.
+4. **`self` can't be a parameter name.** It is a keyword, so a mod's `act(self, world)` is a
+   syntax error ("Expect parameter name."). Delve's API uses `act(me, world)`. Natural for a
+   mod API to want; a clearer message ("'self' is a keyword; ...") would help.
+
+## Measurements
+
+Spike (Task 2), Release publish, headless Chrome 2026-12, Windows 11 laptop: 20 monsters each
+calling a Smolt `act` that reads three host members and calls one host method, through
+`SmoltLang.Call(ScriptValue, ...)`: **0.90 ms a turn** over 100 turns after 5 warm-up turns. The
+budget was 50 ms, so no batching is needed. The trimmed publish (Smolt, Smolt.Modules,
+Delve.Engine and Delve.Web rooted) kept every member the script used. `_framework/` is 13 MB
+before compression, without the `wasm-tools` workload.
+
+Re-running a file in a live `SmoltLang` replaces its functions; host scripts are imported by
+root-relative names from any file; an edited host script is seen by the next run of its
+importer; and a `ScriptValue` kept from an earlier run can still be called after the file runs
+again (`ReloadSpikeTests`).
