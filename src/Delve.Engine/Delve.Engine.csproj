@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The game and its mod runtime: no browser code, so tests and any host can use it. -->
+  <ItemGroup>
+    <PackageReference Include="Smolt" Version="$(SmoltVersion)" />
+  </ItemGroup>
+</Project>
