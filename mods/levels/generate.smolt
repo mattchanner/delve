@@ -23,7 +23,7 @@ fun somewhere(room, random) {
     return Position(room.x + random.int(0, room.w - 1), room.y + random.int(0, room.h - 1))
 }
 
-fun generate(level) {
+fun generate(level: LevelBuilder) {
     let random = level.random
     let rooms = []
     for (let i in range(300)) {

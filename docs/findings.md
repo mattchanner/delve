@@ -23,6 +23,11 @@ Delve and is input for a later Smolt release.
    `fun think()` would replace each other's. Delve runs each file as a host script imported on
    its own (`import "monsters/goblin" as __mod`), which gives it its own globals; a documented
    way to run a file in its own globals would be clearer.
+7. **A lambda passed to a host function doesn't get typed parameters.** In
+   `monster("goblin", { act: (me, world) => world. })` nothing completes after `world.`: the
+   editor doesn't know what the host will pass. Delve's mods write hints
+   (`fun act(me: Monster, world: World)`), which also check at run time; the host could say
+   (through the delegate type or the description) what a callback receives.
 
 ## Measurements
 

@@ -33,6 +33,8 @@ public static class GameHost
         smolt.AddType<Monster>();
         smolt.AddType<Item>();
         smolt.AddType<GameRandom>();
+        smolt.AddType<LevelBuilder>();
+        smolt.AddType<GameMap>();
 
         smolt.SetGlobal(
             "monster",

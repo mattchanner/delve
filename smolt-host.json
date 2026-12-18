@@ -109,6 +109,36 @@
       "statics": {}
     },
     {
+      "name": "LevelBuilder",
+      "kind": "type",
+      "type": "Delve.Engine.LevelBuilder",
+      "statics": {
+        "properties": [
+          {
+            "name": "defaultHeight",
+            "signature": "defaultHeight = 30",
+            "returns": "number"
+          },
+          {
+            "name": "defaultWidth",
+            "signature": "defaultWidth = 60",
+            "returns": "number"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GameMap",
+      "kind": "type",
+      "type": "Delve.Engine.GameMap",
+      "constructor": {
+        "signatures": [
+          "GameMap(width, height)"
+        ]
+      },
+      "statics": {}
+    },
+    {
       "name": "monster",
       "kind": "function",
       "doc": "Registers a kind of monster: monster(\"goblin\", { glyph: \"g\", hp: 7, attack: 2, act: (me, world) => ... }).",
@@ -172,10 +202,12 @@
         },
         {
           "name": "hp",
+          "doc": "Its health; setting it keeps it from 0 to maxHp.",
           "returns": "number"
         },
         {
           "name": "isDead",
+          "doc": "Whether its health is gone.",
           "returns": "bool"
         },
         {
@@ -187,10 +219,12 @@
           "returns": "string"
         },
         {
-          "name": "pos"
+          "name": "pos",
+          "doc": "Where it stands."
         },
         {
           "name": "state",
+          "doc": "A map a mod may keep its own data in, kept across turns and reloads.",
           "returns": "map"
         }
       ]
@@ -291,6 +325,7 @@
       "methods": [
         {
           "name": "chance",
+          "doc": "True with probability p (0 to 1).",
           "signatures": [
             "chance(p)"
           ],
@@ -298,6 +333,7 @@
         },
         {
           "name": "int",
+          "doc": "A whole number from min to max, both included.",
           "signatures": [
             "int(min, max)"
           ],
@@ -305,6 +341,7 @@
         },
         {
           "name": "pick",
+          "doc": "One item of a list at random, or nil when it is empty.",
           "signatures": [
             "pick(items)"
           ]
@@ -339,6 +376,104 @@
         }
       ]
     },
+    "Delve.Engine.LevelBuilder": {
+      "name": "LevelBuilder",
+      "methods": [
+        {
+          "name": "corridor",
+          "doc": "Carves an L-shaped corridor between two places: along x, then along y.",
+          "signatures": [
+            "corridor(from, to)"
+          ],
+          "returns": "nil"
+        },
+        {
+          "name": "fill",
+          "doc": "Sets every tile.",
+          "signatures": [
+            "fill(tile)"
+          ],
+          "returns": "nil"
+        },
+        {
+          "name": "placeItem",
+          "doc": "An item to put there once the floor is built.",
+          "signatures": [
+            "placeItem(kind, pos)"
+          ],
+          "returns": "nil"
+        },
+        {
+          "name": "placePlayer",
+          "doc": "Where the player starts.",
+          "signatures": [
+            "placePlayer(pos)"
+          ],
+          "returns": "nil"
+        },
+        {
+          "name": "placeStairs",
+          "doc": "Puts the stairs down there.",
+          "signatures": [
+            "placeStairs(pos)"
+          ],
+          "returns": "nil"
+        },
+        {
+          "name": "room",
+          "doc": "Carves floor over a rectangle (x, y, width, height); returns its middle.",
+          "signatures": [
+            "room(x, y, width, height)"
+          ]
+        },
+        {
+          "name": "setTile",
+          "doc": "Sets one tile; outside the map is ignored.",
+          "signatures": [
+            "setTile(x, y, tile)"
+          ],
+          "returns": "nil"
+        },
+        {
+          "name": "spawn",
+          "doc": "A monster to make there once the floor is built.",
+          "signatures": [
+            "spawn(kind, pos)"
+          ],
+          "returns": "nil"
+        },
+        {
+          "name": "tileAt",
+          "signatures": [
+            "tileAt(pos)"
+          ],
+          "returnsType": "Delve.Engine.Tile"
+        }
+      ],
+      "properties": [
+        {
+          "name": "height",
+          "returns": "number"
+        },
+        {
+          "name": "number",
+          "doc": "Which floor this is, from 1 to 5.",
+          "returns": "number"
+        },
+        {
+          "name": "player"
+        },
+        {
+          "name": "random",
+          "doc": "The run's random numbers.",
+          "returnsType": "Delve.Engine.GameRandom"
+        },
+        {
+          "name": "width",
+          "returns": "number"
+        }
+      ]
+    },
     "Delve.Engine.Monster": {
       "name": "Monster",
       "bases": [
@@ -359,14 +494,17 @@
         },
         {
           "name": "hp",
+          "doc": "Its health; setting it keeps it from 0 to maxHp.",
           "returns": "number"
         },
         {
           "name": "isDead",
+          "doc": "Whether its health is gone.",
           "returns": "bool"
         },
         {
           "name": "kind",
+          "doc": "The id it was registered with, such as \"goblin\".",
           "returns": "string"
         },
         {
@@ -378,14 +516,17 @@
           "returns": "string"
         },
         {
-          "name": "pos"
+          "name": "pos",
+          "doc": "Where it stands."
         },
         {
           "name": "speed",
+          "doc": "How many times it acts each turn, from 1 to 3.",
           "returns": "number"
         },
         {
           "name": "state",
+          "doc": "A map a mod may keep its own data in, kept across turns and reloads.",
           "returns": "map"
         }
       ]
@@ -410,14 +551,17 @@
         },
         {
           "name": "hp",
+          "doc": "Its health; setting it keeps it from 0 to maxHp.",
           "returns": "number"
         },
         {
           "name": "inventory",
+          "doc": "What you carry, in the order picked up.",
           "returns": "list"
         },
         {
           "name": "isDead",
+          "doc": "Whether its health is gone.",
           "returns": "bool"
         },
         {
@@ -429,10 +573,12 @@
           "returns": "string"
         },
         {
-          "name": "pos"
+          "name": "pos",
+          "doc": "Where it stands."
         },
         {
           "name": "state",
+          "doc": "A map a mod may keep its own data in, kept across turns and reloads.",
           "returns": "map"
         }
       ]
@@ -445,6 +591,7 @@
       "methods": [
         {
           "name": "directionTo",
+          "doc": "The step that goes most directly towards another position.",
           "signatures": [
             "directionTo(other)"
           ],
@@ -452,6 +599,7 @@
         },
         {
           "name": "distanceTo",
+          "doc": "Steps needed to get there, diagonals counting one.",
           "signatures": [
             "distanceTo(other)"
           ],
@@ -466,6 +614,7 @@
         },
         {
           "name": "step",
+          "doc": "The position one step away in a direction.",
           "signatures": [
             "step(direction)"
           ]
@@ -496,6 +645,7 @@
       "methods": [
         {
           "name": "actorAt",
+          "doc": "The player or monster standing at a place, or nil.",
           "signatures": [
             "actorAt(pos)"
           ],
@@ -503,6 +653,7 @@
         },
         {
           "name": "attack",
+          "doc": "One actor hits another, for damage or 1 to its attack at random. Returns the damage dealt.",
           "signatures": [
             "attack(attacker, target)",
             "attack(attacker, target, damage)"
@@ -511,6 +662,7 @@
         },
         {
           "name": "canSee",
+          "doc": "Whether an actor has a clear line to a place within sight (8 tiles).",
           "signatures": [
             "canSee(actor, pos)"
           ],
@@ -518,6 +670,7 @@
         },
         {
           "name": "itemsAt",
+          "doc": "The items lying at a place.",
           "signatures": [
             "itemsAt(pos)"
           ],
@@ -525,6 +678,7 @@
         },
         {
           "name": "message",
+          "doc": "Adds a line to the message log.",
           "signatures": [
             "message(text)"
           ],
@@ -532,6 +686,7 @@
         },
         {
           "name": "monstersNear",
+          "doc": "The living monsters within a distance of a place, nearest first.",
           "signatures": [
             "monstersNear(pos, radius)"
           ],
@@ -539,6 +694,7 @@
         },
         {
           "name": "move",
+          "doc": "Steps an actor one tile; false into a wall or another actor.",
           "signatures": [
             "move(actor, direction)"
           ],
@@ -546,6 +702,7 @@
         },
         {
           "name": "moveAway",
+          "doc": "Steps an actor away from a place; false if it can't.",
           "signatures": [
             "moveAway(actor, from)"
           ],
@@ -553,6 +710,7 @@
         },
         {
           "name": "moveThrough",
+          "doc": "Steps one tile, through walls if need be; false off the map or into another actor.",
           "signatures": [
             "moveThrough(actor, direction)"
           ],
@@ -560,6 +718,7 @@
         },
         {
           "name": "moveTowards",
+          "doc": "Steps an actor towards a place, going round something in the way; false if it can't.",
           "signatures": [
             "moveTowards(actor, target)"
           ],
@@ -567,6 +726,7 @@
         },
         {
           "name": "placeItem",
+          "doc": "Puts an item of a registered kind on a floor tile; nil if it can't.",
           "signatures": [
             "placeItem(kind, at)"
           ],
@@ -574,6 +734,7 @@
         },
         {
           "name": "spawnAt",
+          "doc": "Makes a monster of a registered kind on a free floor tile; nil if it can't.",
           "signatures": [
             "spawnAt(kind, at)"
           ],
@@ -581,6 +742,7 @@
         },
         {
           "name": "spawnNear",
+          "doc": "Makes a monster on the nearest free tile to an actor; nil if there's no room.",
           "signatures": [
             "spawnNear(kind, near)"
           ],
@@ -588,6 +750,7 @@
         },
         {
           "name": "teleport",
+          "doc": "Moves an actor straight to a free floor tile; false if it isn't one.",
           "signatures": [
             "teleport(actor, to)"
           ],
@@ -605,38 +768,47 @@
         },
         {
           "name": "items",
+          "doc": "The items lying on this floor.",
           "returns": "list"
         },
         {
           "name": "level",
+          "doc": "Which floor this is, from 1 to 5.",
           "returns": "number"
         },
         {
           "name": "log",
+          "doc": "The messages so far, oldest first.",
           "returns": "list"
         },
         {
           "name": "map",
+          "doc": "The floor's tiles: tileAt(pos), isWalkable(pos), isVisible(pos), width and height.",
           "returnsType": "Delve.Engine.GameMap"
         },
         {
           "name": "monsters",
+          "doc": "The living monsters on this floor.",
           "returns": "list"
         },
         {
           "name": "player",
+          "doc": "You.",
           "returnsType": "Delve.Engine.Player"
         },
         {
           "name": "random",
+          "doc": "The run's random numbers: int(min, max), chance(p), pick(list). Use these, so a run replays from its seed.",
           "returnsType": "Delve.Engine.GameRandom"
         },
         {
           "name": "seed",
+          "doc": "The seed this run started from.",
           "returns": "number"
         },
         {
           "name": "turn",
+          "doc": "How many turns have passed.",
           "returns": "number"
         },
         {

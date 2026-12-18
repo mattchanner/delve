@@ -2,23 +2,23 @@
 //     import "lib/ai" as ai
 
 // Hits the target when next to it, otherwise steps towards it.
-fun chase(me, target, world) {
+fun chase(me: Actor, target: Actor, world: World) {
     if (adjacent(me, target)) return world.attack(me, target)
     world.moveTowards(me, target.pos)
 }
 
 // Steps away from the target.
-fun flee(me, target, world) {
+fun flee(me: Actor, target: Actor, world: World) {
     world.moveAway(me, target.pos)
 }
 
 // Takes a step in a random direction (or bumps into a wall and stays).
-fun wander(me, world) {
+fun wander(me: Actor, world: World) {
     world.move(me, world.random.pick(Direction.values()))
 }
 
 // Stays about `range` tiles from the target: steps back when nearer, closer when further.
-fun keepDistance(me, target, world, range) {
+fun keepDistance(me: Actor, target: Actor, world: World, range: number) {
     let distance = me.pos.distanceTo(target.pos)
     if (distance < range) return world.moveAway(me, target.pos)
     if (distance > range) return world.moveTowards(me, target.pos)
@@ -26,6 +26,6 @@ fun keepDistance(me, target, world, range) {
 }
 
 // Whether the target is on a tile next to me.
-fun adjacent(me, target) {
+fun adjacent(me: Actor, target: Actor) {
     return me.pos.distanceTo(target.pos) <= 1
 }

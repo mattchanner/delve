@@ -1,13 +1,13 @@
 // Slimes creep towards you, and split in two when hit hard enough to survive.
 import "lib/ai" as ai
 
-fun act(me, world) {
+fun act(me: Monster, world: World) {
     split(me, world)
     if (world.canSee(me, world.player.pos)) ai.chase(me, world.player, world)
 }
 
 // When it has lost health since its last turn and has at least 2 left, half goes to a new slime.
-fun split(me, world) {
+fun split(me: Monster, world: World) {
     let last = me.state["hp"] ?? me.hp
     me.state["hp"] = me.hp
     if (me.hp >= last or me.hp < 2) return

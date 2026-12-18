@@ -1,7 +1,7 @@
 // Rats wander about, and bite you if you stand next to one.
 import "lib/ai" as ai
 
-fun act(me, world) {
+fun act(me: Monster, world: World) {
     if (ai.adjacent(me, world.player)) world.attack(me, world.player)
     else ai.wander(me, world)
 }

@@ -1,7 +1,7 @@
 // Ghosts drift through walls towards you once you are within ten tiles.
 import "lib/ai" as ai
 
-fun act(me, world) {
+fun act(me: Monster, world: World) {
     let player = world.player
     if (ai.adjacent(me, player)) return world.attack(me, player)
     if (me.pos.distanceTo(player.pos) <= 10) world.moveThrough(me, me.pos.directionTo(player.pos))
