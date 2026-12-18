@@ -1,0 +1,649 @@
+{
+  "smoltHost": 1,
+  "imports": "scripts",
+  "withheld": [
+    "input",
+    "Random",
+    "File",
+    "Dir",
+    "Env",
+    "Shell",
+    "Http",
+    "OAuth"
+  ],
+  "globals": [
+    {
+      "name": "Position",
+      "kind": "type",
+      "type": "Delve.Engine.Position",
+      "constructor": {
+        "signatures": [
+          "Position()",
+          "Position(X, Y)"
+        ]
+      },
+      "statics": {}
+    },
+    {
+      "name": "Direction",
+      "kind": "type",
+      "doc": "The .NET enum Direction.",
+      "type": "Delve.Engine.Direction"
+    },
+    {
+      "name": "Tile",
+      "kind": "type",
+      "doc": "The .NET enum Tile.",
+      "type": "Delve.Engine.Tile"
+    },
+    {
+      "name": "World",
+      "kind": "type",
+      "type": "Delve.Engine.World",
+      "constructor": {
+        "signatures": [
+          "World(seed, content, hooks)"
+        ]
+      },
+      "statics": {
+        "properties": [
+          {
+            "name": "lastLevel",
+            "signature": "lastLevel = 5",
+            "returns": "number"
+          },
+          {
+            "name": "sightRadius",
+            "signature": "sightRadius = 8",
+            "returns": "number"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Actor",
+      "kind": "type",
+      "type": "Delve.Engine.Actor",
+      "statics": {}
+    },
+    {
+      "name": "Player",
+      "kind": "type",
+      "type": "Delve.Engine.Player",
+      "constructor": {
+        "signatures": [
+          "Player()"
+        ]
+      },
+      "statics": {
+        "properties": [
+          {
+            "name": "maxInventory",
+            "signature": "maxInventory = 9",
+            "returns": "number"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Monster",
+      "kind": "type",
+      "type": "Delve.Engine.Monster",
+      "statics": {}
+    },
+    {
+      "name": "Item",
+      "kind": "type",
+      "type": "Delve.Engine.Item",
+      "statics": {}
+    },
+    {
+      "name": "GameRandom",
+      "kind": "type",
+      "type": "Delve.Engine.GameRandom",
+      "constructor": {
+        "signatures": [
+          "GameRandom(seed)"
+        ]
+      },
+      "statics": {}
+    },
+    {
+      "name": "monster",
+      "kind": "function",
+      "doc": "Registers a kind of monster: monster(\"goblin\", { glyph: \"g\", hp: 7, attack: 2, act: (me, world) => ... }).",
+      "signatures": [
+        "monster(id, definition)"
+      ],
+      "returns": "nil"
+    },
+    {
+      "name": "item",
+      "kind": "function",
+      "doc": "Registers a kind of item: item(\"potion\", { name: \"potion\", glyph: \"!\", onUse: (item, user, world) => true }).",
+      "signatures": [
+        "item(id, definition)"
+      ],
+      "returns": "nil"
+    },
+    {
+      "name": "generator",
+      "kind": "function",
+      "doc": "Registers the dungeon generator: generator({ generate: (level) => ... }).",
+      "signatures": [
+        "generator(definition)"
+      ],
+      "returns": "nil"
+    },
+    {
+      "name": "on",
+      "kind": "function",
+      "doc": "Calls a function when something happens, with the event's values and then the world: kill(monster, killer, world), enterLevel(number, world), turn(number, world), pickUp(item, who, world), death(player, world).",
+      "signatures": [
+        "on(evt, handler)"
+      ],
+      "returns": "nil"
+    },
+    {
+      "name": "testWorld",
+      "kind": "function",
+      "doc": "A small world for a mod's tests: an open 20 by 20 room, the player at (10, 10), knowing the kinds this file registered.",
+      "signatures": [
+        "testWorld()"
+      ],
+      "returnsType": "Delve.Engine.World"
+    }
+  ],
+  "types": {
+    "Delve.Engine.Actor": {
+      "name": "Actor",
+      "properties": [
+        {
+          "name": "attack",
+          "returns": "number"
+        },
+        {
+          "name": "colour",
+          "returns": "string"
+        },
+        {
+          "name": "glyph",
+          "returns": "string"
+        },
+        {
+          "name": "hp",
+          "returns": "number"
+        },
+        {
+          "name": "isDead",
+          "returns": "bool"
+        },
+        {
+          "name": "maxHp",
+          "returns": "number"
+        },
+        {
+          "name": "name",
+          "returns": "string"
+        },
+        {
+          "name": "pos"
+        },
+        {
+          "name": "state",
+          "returns": "map"
+        }
+      ]
+    },
+    "Delve.Engine.Direction": {
+      "name": "Direction",
+      "enum": [
+        "North",
+        "NorthEast",
+        "East",
+        "SouthEast",
+        "South",
+        "SouthWest",
+        "West",
+        "NorthWest"
+      ]
+    },
+    "Delve.Engine.GameMap": {
+      "name": "GameMap",
+      "methods": [
+        {
+          "name": "clearVisible",
+          "signatures": [
+            "clearVisible()"
+          ],
+          "returns": "nil"
+        },
+        {
+          "name": "inBounds",
+          "signatures": [
+            "inBounds(pos)"
+          ],
+          "returns": "bool"
+        },
+        {
+          "name": "isRemembered",
+          "signatures": [
+            "isRemembered(pos)"
+          ],
+          "returns": "bool"
+        },
+        {
+          "name": "isTransparent",
+          "signatures": [
+            "isTransparent(pos)"
+          ],
+          "returns": "bool"
+        },
+        {
+          "name": "isVisible",
+          "signatures": [
+            "isVisible(pos)"
+          ],
+          "returns": "bool"
+        },
+        {
+          "name": "isWalkable",
+          "signatures": [
+            "isWalkable(pos)"
+          ],
+          "returns": "bool"
+        },
+        {
+          "name": "markVisible",
+          "signatures": [
+            "markVisible(pos)"
+          ],
+          "returns": "nil"
+        },
+        {
+          "name": "setTile",
+          "signatures": [
+            "setTile(pos, tile)"
+          ],
+          "returns": "nil"
+        },
+        {
+          "name": "tileAt",
+          "signatures": [
+            "tileAt(pos)"
+          ],
+          "returnsType": "Delve.Engine.Tile"
+        }
+      ],
+      "properties": [
+        {
+          "name": "height",
+          "returns": "number"
+        },
+        {
+          "name": "width",
+          "returns": "number"
+        }
+      ]
+    },
+    "Delve.Engine.GameRandom": {
+      "name": "GameRandom",
+      "methods": [
+        {
+          "name": "chance",
+          "signatures": [
+            "chance(p)"
+          ],
+          "returns": "bool"
+        },
+        {
+          "name": "int",
+          "signatures": [
+            "int(min, max)"
+          ],
+          "returns": "number"
+        },
+        {
+          "name": "pick",
+          "signatures": [
+            "pick(items)"
+          ]
+        }
+      ]
+    },
+    "Delve.Engine.Item": {
+      "name": "Item",
+      "properties": [
+        {
+          "name": "colour",
+          "returns": "string"
+        },
+        {
+          "name": "glyph",
+          "returns": "string"
+        },
+        {
+          "name": "kind",
+          "returns": "string"
+        },
+        {
+          "name": "name",
+          "returns": "string"
+        },
+        {
+          "name": "pos"
+        },
+        {
+          "name": "state",
+          "returns": "map"
+        }
+      ]
+    },
+    "Delve.Engine.Monster": {
+      "name": "Monster",
+      "bases": [
+        "Actor"
+      ],
+      "properties": [
+        {
+          "name": "attack",
+          "returns": "number"
+        },
+        {
+          "name": "colour",
+          "returns": "string"
+        },
+        {
+          "name": "glyph",
+          "returns": "string"
+        },
+        {
+          "name": "hp",
+          "returns": "number"
+        },
+        {
+          "name": "isDead",
+          "returns": "bool"
+        },
+        {
+          "name": "kind",
+          "returns": "string"
+        },
+        {
+          "name": "maxHp",
+          "returns": "number"
+        },
+        {
+          "name": "name",
+          "returns": "string"
+        },
+        {
+          "name": "pos"
+        },
+        {
+          "name": "speed",
+          "returns": "number"
+        },
+        {
+          "name": "state",
+          "returns": "map"
+        }
+      ]
+    },
+    "Delve.Engine.Player": {
+      "name": "Player",
+      "bases": [
+        "Actor"
+      ],
+      "properties": [
+        {
+          "name": "attack",
+          "returns": "number"
+        },
+        {
+          "name": "colour",
+          "returns": "string"
+        },
+        {
+          "name": "glyph",
+          "returns": "string"
+        },
+        {
+          "name": "hp",
+          "returns": "number"
+        },
+        {
+          "name": "inventory",
+          "returns": "list"
+        },
+        {
+          "name": "isDead",
+          "returns": "bool"
+        },
+        {
+          "name": "maxHp",
+          "returns": "number"
+        },
+        {
+          "name": "name",
+          "returns": "string"
+        },
+        {
+          "name": "pos"
+        },
+        {
+          "name": "state",
+          "returns": "map"
+        }
+      ]
+    },
+    "Delve.Engine.Position": {
+      "name": "Position",
+      "bases": [
+        "IEquatable`1"
+      ],
+      "methods": [
+        {
+          "name": "directionTo",
+          "signatures": [
+            "directionTo(other)"
+          ],
+          "returnsType": "Delve.Engine.Direction"
+        },
+        {
+          "name": "distanceTo",
+          "signatures": [
+            "distanceTo(other)"
+          ],
+          "returns": "number"
+        },
+        {
+          "name": "equals",
+          "signatures": [
+            "equals(obj)"
+          ],
+          "returns": "bool"
+        },
+        {
+          "name": "step",
+          "signatures": [
+            "step(direction)"
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "x",
+          "returns": "number"
+        },
+        {
+          "name": "y",
+          "returns": "number"
+        }
+      ]
+    },
+    "Delve.Engine.Tile": {
+      "name": "Tile",
+      "enum": [
+        "Wall",
+        "Floor",
+        "Door",
+        "StairsDown"
+      ]
+    },
+    "Delve.Engine.World": {
+      "name": "World",
+      "methods": [
+        {
+          "name": "actorAt",
+          "signatures": [
+            "actorAt(pos)"
+          ],
+          "returnsType": "Delve.Engine.Actor"
+        },
+        {
+          "name": "attack",
+          "signatures": [
+            "attack(attacker, target)",
+            "attack(attacker, target, damage)"
+          ],
+          "returns": "number"
+        },
+        {
+          "name": "canSee",
+          "signatures": [
+            "canSee(actor, pos)"
+          ],
+          "returns": "bool"
+        },
+        {
+          "name": "itemsAt",
+          "signatures": [
+            "itemsAt(pos)"
+          ],
+          "returns": "list"
+        },
+        {
+          "name": "message",
+          "signatures": [
+            "message(text)"
+          ],
+          "returns": "nil"
+        },
+        {
+          "name": "monstersNear",
+          "signatures": [
+            "monstersNear(pos, radius)"
+          ],
+          "returns": "list"
+        },
+        {
+          "name": "move",
+          "signatures": [
+            "move(actor, direction)"
+          ],
+          "returns": "bool"
+        },
+        {
+          "name": "moveAway",
+          "signatures": [
+            "moveAway(actor, from)"
+          ],
+          "returns": "bool"
+        },
+        {
+          "name": "moveThrough",
+          "signatures": [
+            "moveThrough(actor, direction)"
+          ],
+          "returns": "bool"
+        },
+        {
+          "name": "moveTowards",
+          "signatures": [
+            "moveTowards(actor, target)"
+          ],
+          "returns": "bool"
+        },
+        {
+          "name": "placeItem",
+          "signatures": [
+            "placeItem(kind, at)"
+          ],
+          "returnsType": "Delve.Engine.Item"
+        },
+        {
+          "name": "spawnAt",
+          "signatures": [
+            "spawnAt(kind, at)"
+          ],
+          "returnsType": "Delve.Engine.Monster"
+        },
+        {
+          "name": "spawnNear",
+          "signatures": [
+            "spawnNear(kind, near)"
+          ],
+          "returnsType": "Delve.Engine.Monster"
+        },
+        {
+          "name": "teleport",
+          "signatures": [
+            "teleport(actor, to)"
+          ],
+          "returns": "bool"
+        }
+      ],
+      "properties": [
+        {
+          "name": "deathCause",
+          "returns": "string"
+        },
+        {
+          "name": "isOver",
+          "returns": "bool"
+        },
+        {
+          "name": "items",
+          "returns": "list"
+        },
+        {
+          "name": "level",
+          "returns": "number"
+        },
+        {
+          "name": "log",
+          "returns": "list"
+        },
+        {
+          "name": "map",
+          "returnsType": "Delve.Engine.GameMap"
+        },
+        {
+          "name": "monsters",
+          "returns": "list"
+        },
+        {
+          "name": "player",
+          "returnsType": "Delve.Engine.Player"
+        },
+        {
+          "name": "random",
+          "returnsType": "Delve.Engine.GameRandom"
+        },
+        {
+          "name": "seed",
+          "returns": "number"
+        },
+        {
+          "name": "turn",
+          "returns": "number"
+        },
+        {
+          "name": "won",
+          "returns": "bool"
+        }
+      ]
+    }
+  }
+}

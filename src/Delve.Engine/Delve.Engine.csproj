@@ -5,4 +5,11 @@
     <InternalsVisibleTo Include="Delve.Tests" />
     <InternalsVisibleTo Include="Delve.Web" />
   </ItemGroup>
+  <!-- The game's own mods, read by BuiltInMods. -->
+  <ItemGroup>
+    <EmbeddedResource
+      Include="..\..\mods\**\*.smolt"
+      LogicalName="mods/%(RecursiveDir)%(Filename)%(Extension)"
+    />
+  </ItemGroup>
 </Project>

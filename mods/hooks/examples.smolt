@@ -1,0 +1,17 @@
+// Small rules that hang off events. Each handler gets the event's values, then the world:
+//     kill(monster, killer, world)    enterLevel(number, world)    turn(number, world)
+//     pickUp(item, who, world)        death(player, world)
+
+// Now and then a kill heals you a little.
+on("kill", (monster, killer, world) => {
+    if (killer == world.player and world.random.chance(0.2)) {
+        killer.hp += 1
+        world.message("You feel invigorated.")
+    }
+})
+
+// A line as you reach each floor.
+on("enterLevel", (number, world) => {
+    let lines = ["The air is damp.", "You hear dripping.", "Something growls below.", "It is very cold.", "You feel watched."]
+    world.message(lines[number - 1])
+})

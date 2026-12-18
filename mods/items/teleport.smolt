@@ -1,0 +1,17 @@
+// A scroll of teleport takes you somewhere random on this floor.
+item("teleport", {
+    name: "scroll of teleport",
+    glyph: "?",
+    colour: "violet",
+    onUse: (item, user, world) => {
+        for (let i in range(500)) {
+            let to = Position(world.random.int(0, world.map.width - 1), world.random.int(0, world.map.height - 1))
+            if (world.teleport(user, to)) {
+                world.message("The world spins.")
+                return true
+            }
+        }
+        world.message("Nothing happens.")
+        return false
+    },
+})

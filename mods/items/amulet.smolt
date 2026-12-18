@@ -1,0 +1,7 @@
+// The Amulet of Delve, on the fifth floor: pick it up to win.
+item("amulet", {
+    name: "the Amulet of Delve",
+    glyph: "\"",
+    colour: "yellow",
+    onPickUp: (item, user, world) => world.message("It is warm in your hand."),
+})

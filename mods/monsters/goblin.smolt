@@ -1,0 +1,27 @@
+// Goblins chase you when they can see you, and hit you when they reach you.
+//
+// Try this: make goblins run away when they are badly hurt. Add this as the first line of act:
+//     if (me.hp < me.maxHp / 2) return ai.flee(me, world.player, world)
+import "lib/ai" as ai
+
+fun act(me, world) {
+    let player = world.player
+    if (world.canSee(me, player.pos)) ai.chase(me, player, world)
+    else ai.wander(me, world)
+}
+
+monster("goblin", { glyph: "g", colour: "green", hp: 7, attack: 3, act: act })
+
+fun testGoblinStepsCloser() {
+    let world = testWorld()
+    let goblin = world.spawnAt("goblin", Position(13, 10))
+    act(goblin, world)
+    assert(goblin.pos.distanceTo(world.player.pos) == 2, "the goblin should step closer")
+}
+
+fun testGoblinHitsWhenNext() {
+    let world = testWorld()
+    let goblin = world.spawnAt("goblin", Position(11, 10))
+    act(goblin, world)
+    assert(world.player.hp < world.player.maxHp, "the goblin should hit you")
+}

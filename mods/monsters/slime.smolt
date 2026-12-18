@@ -1,0 +1,42 @@
+// Slimes creep towards you, and split in two when hit hard enough to survive.
+import "lib/ai" as ai
+
+fun act(me, world) {
+    split(me, world)
+    if (world.canSee(me, world.player.pos)) ai.chase(me, world.player, world)
+}
+
+// When it has lost health since its last turn and has at least 2 left, half goes to a new slime.
+fun split(me, world) {
+    let last = me.state["hp"] ?? me.hp
+    me.state["hp"] = me.hp
+    if (me.hp >= last or me.hp < 2) return
+    let child = world.spawnNear("slime", me)
+    if (child == nil) return
+    let half = (me.hp / 2).floor()
+    child.hp = half
+    child.state["hp"] = half
+    me.hp -= half
+    me.state["hp"] = me.hp
+    world.message("The slime splits!")
+}
+
+monster("slime", { glyph: "s", colour: "lime", hp: 8, attack: 2, act: act })
+
+fun testSlimeSplitsWhenHurt() {
+    let world = testWorld()
+    let slime = world.spawnAt("slime", Position(3, 3))
+    act(slime, world)
+    slime.hp = 6
+    act(slime, world)
+    assert(world.monsters.count == 2, "there should be two slimes")
+    assert(slime.hp == 3)
+}
+
+fun testSlimeDoesNotSplitUnhurt() {
+    let world = testWorld()
+    let slime = world.spawnAt("slime", Position(3, 3))
+    act(slime, world)
+    act(slime, world)
+    assert(world.monsters.count == 1)
+}

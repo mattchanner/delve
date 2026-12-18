@@ -1,0 +1,11 @@
+// A bomb hurts every monster within two tiles of you for 5.
+item("bomb", {
+    name: "bomb",
+    glyph: "*",
+    colour: "orange",
+    onUse: (item, user, world) => {
+        world.message("Boom!")
+        for (let monster in world.monstersNear(user.pos, 2)) world.attack(user, monster, 5)
+        return true
+    },
+})

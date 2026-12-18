@@ -55,6 +55,15 @@ public sealed class Registrar
         return new Registrations(monsters, items, generator, hooks);
     }
 
+    /// <summary>What has been registered since Begin, without ending (for test worlds).</summary>
+    internal Registrations Current =>
+        new(
+            new Dictionary<string, MonsterKind>(monsters),
+            new Dictionary<string, ItemKind>(items),
+            generator,
+            [.. hooks]
+        );
+
     /// <summary>monster(id, { glyph, hp, attack, speed, colour, act })</summary>
     public void Monster(string id, IDictionary<string, object?> definition)
     {

@@ -52,7 +52,12 @@ public static class GameHost
         smolt.SetGlobal(
             "on",
             (Action<string, ScriptValue>)registrar.On,
-            "Calls a function when something happens: kill, enterLevel, turn, pickUp or death."
+            "Calls a function when something happens, with the event's values and then the world: kill(monster, killer, world), enterLevel(number, world), turn(number, world), pickUp(item, who, world), death(player, world)."
+        );
+        smolt.SetGlobal(
+            "testWorld",
+            (Func<World>)(() => TestWorld.Create(registrar.Current)),
+            "A small world for a mod's tests: an open 20 by 20 room, the player at (10, 10), knowing the kinds this file registered."
         );
     }
 }
