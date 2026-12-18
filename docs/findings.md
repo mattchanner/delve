@@ -15,6 +15,14 @@ Delve and is input for a later Smolt release.
 4. **`self` can't be a parameter name.** It is a keyword, so a mod's `act(self, world)` is a
    syntax error ("Expect parameter name."). Delve's API uses `act(me, world)`. Natural for a
    mod API to want; a clearer message ("'self' is a keyword; ...") would help.
+5. **A host can't tell what a `ScriptValue` holds.** A function, a class and an instance all
+   reach the host as `ScriptValue`, whose value is internal, so `act: someObject` can only be
+   refused when it is called. A public `IsCallable` (or a type name) would let a host check a
+   definition when it is registered.
+6. **Files run in one `SmoltLang` share the root's globals.** Two mod files that each define
+   `fun think()` would replace each other's. Delve runs each file as a host script imported on
+   its own (`import "monsters/goblin" as __mod`), which gives it its own globals; a documented
+   way to run a file in its own globals would be clearer.
 
 ## Measurements
 
