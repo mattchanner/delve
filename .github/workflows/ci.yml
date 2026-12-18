@@ -1,0 +1,26 @@
+# Builds and tests on every push and pull request: formatting (CSharpier), the solution
+# (warnings are errors), the tests, and a Release publish of the browser build.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet tool restore
+      - run: dotnet csharpier check .
+      - run: dotnet build Delve.slnx
+      - run: dotnet test Delve.slnx --no-build
+      - run: dotnet publish src/Delve.Web -c Release -o .publish
