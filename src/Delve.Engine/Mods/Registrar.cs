@@ -67,6 +67,7 @@ public sealed class Registrar
     /// <summary>monster(id, { glyph, hp, attack, speed, colour, act })</summary>
     public void Monster(string id, IDictionary<string, object?> definition)
     {
+        Loading("monster");
         Definition d = new($"monster \"{id}\"", definition, MonsterKeys);
         monsters[id] = new MonsterKind(
             id,
@@ -82,6 +83,7 @@ public sealed class Registrar
     /// <summary>item(id, { name, glyph, colour, onUse, onPickUp })</summary>
     public void Item(string id, IDictionary<string, object?> definition)
     {
+        Loading("item");
         Definition d = new($"item \"{id}\"", definition, ItemKeys);
         items[id] = new ItemKind(
             id,
@@ -96,6 +98,7 @@ public sealed class Registrar
     /// <summary>generator({ generate })</summary>
     public void Generator(IDictionary<string, object?> definition)
     {
+        Loading("generator");
         Definition d = new("generator", definition, GeneratorKeys);
         generator = new GeneratorKind(d.Function("generate", required: true)!);
     }
@@ -103,11 +106,22 @@ public sealed class Registrar
     /// <summary>on(event, handler)</summary>
     public void On(string evt, ScriptValue handler)
     {
+        Loading("on");
         if (!Events.Contains(evt))
             throw new ScriptError(
                 $"on: there's no event '{evt}'. Events: {string.Join(", ", Events)}."
             );
         hooks.Add((evt, handler));
+    }
+
+    // Registering is what a file does as it loads. A call from a function the game calls during
+    // play would land in whichever file loaded last and outlive edits to the file that made it.
+    private void Loading(string function)
+    {
+        if (CurrentFile == null)
+            throw new ScriptError(
+                $"{function} can only be called while a mod file loads, at its top level, not during play."
+            );
     }
 
     // One definition map being read, with messages naming what it defines.

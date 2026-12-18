@@ -3,6 +3,7 @@
   "imports": "scripts",
   "withheld": [
     "input",
+    "sleep",
     "Random",
     "File",
     "Dir",
@@ -70,11 +71,6 @@
       "name": "Player",
       "kind": "type",
       "type": "Delve.Engine.Player",
-      "constructor": {
-        "signatures": [
-          "Player()"
-        ]
-      },
       "statics": {
         "properties": [
           {
@@ -131,11 +127,6 @@
       "name": "GameMap",
       "kind": "type",
       "type": "Delve.Engine.GameMap",
-      "constructor": {
-        "signatures": [
-          "GameMap(width, height)"
-        ]
-      },
       "statics": {}
     },
     {
@@ -246,13 +237,6 @@
       "name": "GameMap",
       "methods": [
         {
-          "name": "clearVisible",
-          "signatures": [
-            "clearVisible()"
-          ],
-          "returns": "nil"
-        },
-        {
           "name": "inBounds",
           "signatures": [
             "inBounds(pos)"
@@ -286,20 +270,6 @@
             "isWalkable(pos)"
           ],
           "returns": "bool"
-        },
-        {
-          "name": "markVisible",
-          "signatures": [
-            "markVisible(pos)"
-          ],
-          "returns": "nil"
-        },
-        {
-          "name": "setTile",
-          "signatures": [
-            "setTile(pos, tile)"
-          ],
-          "returns": "nil"
         },
         {
           "name": "tileAt",

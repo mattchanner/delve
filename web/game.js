@@ -3,30 +3,34 @@
 // (help-worker.js). A file whose check comes back clean is sent to the game, which runs it
 // between turns; a file with errors stays as the visitor left it and the old version stays live.
 
-import { WorkerClient } from './worker-client.js';
-import { createEditor } from './editor.js';
-import { createRenderer } from './renderer.js';
-import { hash, loadEdits, saveEdits } from './storage.js';
+// Every script the page loads carries ?v=dev, which the Pages build replaces with the commit, so a
+// browser never pairs a cached script with a newer runtime.
+import { WorkerClient } from './worker-client.js?v=dev';
+import { createEditor } from './editor.js?v=dev';
+import { createRenderer } from './renderer.js?v=dev';
+import { hash, loadEdits, saveEdits } from './storage.js?v=dev';
 
 const $ = id => document.getElementById(id);
 const status = $('status');
 const canvas = $('map');
 const renderer = createRenderer(canvas);
 
-const game = new WorkerClient('game-worker.js');
-const help = new WorkerClient('help-worker.js');
+const game = new WorkerClient('game-worker.js?v=dev');
+const help = new WorkerClient('help-worker.js?v=dev');
 
 // The game must answer a command within this long, or it is taken to be stuck and restarted.
 const stuckAfter = 5000;
 
 let builtIns = {};          // path -> the game's own text
 let files = {};             // path -> the text in use (built-in or edited)
-let edits = loadEdits();    // path -> { source, base } for files the visitor changed or added
+let edits = loadEdits();    // path -> { source, base, live } for files the visitor changed or added
 let checks = {};            // path -> 'errors' when its last check had errors
 let problems = [];          // the game's mod problems, from the last frame
 let seed = Number(new URLSearchParams(location.search).get('seed')) || randomSeed();
 let over = false;
-const sent = {};            // path -> the text last sent to the game
+// path -> the text the game has: the last version of each file that checked clean. A restart or
+// a reload starts the game with these, not with drafts, so a half-typed edit never loses content.
+let sent = {};
 
 function randomSeed() {
   return Math.floor(Math.random() * 1_000_000) + 1;
@@ -57,15 +61,34 @@ async function withWatchdog(op, request) {
     return await Promise.race([game.ask(op, request), stuck]);
   } catch (error) {
     if (error.message !== 'stuck') throw error;
-    game.restart();
-    setStatus('The game stopped responding and was restarted.', 'failed');
-    const frame = await game.ask('start', { seed, files });
-    show(frame);
-    addLog('The game stopped responding and was restarted.');
+    await recover();
     throw error;
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** Restarts a stuck game with the live files; if that sticks too, with the game's own files. */
+async function recover() {
+  game.restart();
+  setStatus('The game stopped responding and was restarted.', 'failed');
+  try {
+    show(await withTimeout(game.ask('start', { seed, files: sent }), 60000));
+    addLog('The game stopped responding and was restarted.');
+  } catch {
+    game.restart();
+    sent = { ...builtIns };
+    show(await game.ask('start', { seed, files: sent }));
+    const message = 'The game got stuck starting with your edits, so it was started without them.';
+    setStatus(message, 'failed');
+    addLog(message);
+  }
+}
+
+function withTimeout(promise, ms) {
+  let timer;
+  const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('stuck')), ms); });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
 }
 
 // ---- Drawing ----------------------------------------------------------------------------------
@@ -107,6 +130,7 @@ function addLog(line) {
 
 function stateOf(path) {
   if (checks[path] === 'errors') return 'errors';
+  if (path in files && sent[path] !== undefined && files[path] !== sent[path] && path !== editor.path) return 'errors';
   if (problems.some(p => p.file === path && p.isRuntime)) return 'failed';
   if (problems.some(p => p.file === path)) return 'errors';
   return 'live';
@@ -168,6 +192,42 @@ function showFileState() {
   const words = { live: 'Live', errors: 'Has errors: the last good version is running', failed: 'Failed while running' };
   element.textContent = `${path}: ${words[state]}${isOld(path) ? ' (edited for an older version of the game)' : ''}`;
   element.dataset.state = state;
+  showProblems(path);
+}
+
+// The open file's errors from running it, with the script's calls, each line a link to its place.
+// They are marked in the editor too while its text is the version that ran.
+function showProblems(path) {
+  const list = $('file-problems');
+  const found = problems.filter(p => p.file === path && p.isRuntime);
+  list.hidden = found.length === 0;
+  list.replaceChildren(...found.flatMap(problem => [
+    link(`line ${problem.line}: ${problem.message}`, problem.line, problem.column, 'message'),
+    ...problem.stack.map(frame => {
+      const at = /^in .* \((.+) line (\d+)\)$/.exec(frame);
+      return at && at[1] === path ? link(frame, Number(at[2]), 1, 'frame') : text(frame, 'frame');
+    }),
+  ]));
+  if (sent[path] === files[path]) {
+    editor.mark(found.map(p => ({ line: p.line, column: p.column, length: 1, severity: 'error', message: p.message })), files[path]);
+  }
+}
+
+function link(words, line, column, className) {
+  const item = text('', className);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = words;
+  button.onclick = () => editor.goTo(line, column);
+  item.append(button);
+  return item;
+}
+
+function text(words, className) {
+  const item = document.createElement('li');
+  item.className = className;
+  item.textContent = words;
+  return item;
 }
 
 function openFile(path) {
@@ -215,7 +275,7 @@ function newFile() {
     const folder = path.slice(0, path.indexOf('/') + 1);
     const base = path.slice(folder.length, -'.smolt'.length);
     files[path] = (templates[folder] ?? (() => ''))(base);
-    edits[path] = { source: files[path], base: null };
+    edits[path] = { source: files[path], base: null, live: undefined };
     saveEdits(edits);
   }
   openFile(path);
@@ -229,6 +289,7 @@ async function resetFile(path) {
   if (builtIns[path] === undefined) {
     // A file the visitor added: empty it, so what it registered goes, then let it go.
     delete files[path];
+    sent[path] = '';
     show((await askGame('update', { path, source: '' })).frame);
     openFile('monsters/goblin.smolt');
     return;
@@ -236,6 +297,7 @@ async function resetFile(path) {
   files[path] = builtIns[path];
   if (editor.path === path) editor.open(path, files[path]);
   help.ask('setFile', { path, source: files[path] });
+  sent[path] = files[path];
   show((await askGame('update', { path, source: files[path] })).frame);
 }
 
@@ -246,7 +308,11 @@ const editor = createEditor($('editor'), {
   onEdit(source) {
     const path = editor.path;
     files[path] = source;
-    edits[path] = { source, base: edits[path]?.base ?? (builtIns[path] !== undefined ? hash(builtIns[path]) : null) };
+    edits[path] = {
+      source,
+      base: edits[path]?.base ?? (builtIns[path] !== undefined ? hash(builtIns[path]) : null),
+      live: edits[path]?.live ?? sent[path],
+    };
     if (builtIns[path] === source) delete edits[path];
     saveEdits(edits);
     help.ask('setFile', { path, source });
@@ -261,6 +327,10 @@ const editor = createEditor($('editor'), {
     delete checks[path];
     if (sent[path] === source) return showFiles();
     sent[path] = source;
+    if (edits[path]) {
+      edits[path].live = source;
+      saveEdits(edits);
+    }
     try {
       const result = await askGame('update', { path, source });
       show(result.frame);
@@ -352,7 +422,7 @@ input.addEventListener('keydown', async event => {
       if (result.output) {
         const text = document.createElement('div');
         text.textContent = result.output.trimEnd();
-        if (/^\[line \d+\]/.test(result.output)) text.className = 'error';
+        if (/\[line \d+\]/.test(result.output)) text.className = 'error';
         output.append(text);
       }
       show(result.frame);
@@ -374,11 +444,14 @@ async function start() {
   }
   builtIns = await help.ask('builtInFiles');
   files = { ...builtIns };
-  for (const [path, edit] of Object.entries(edits)) files[path] = edit.source;
-  Object.assign(sent, files);
+  sent = { ...builtIns };
+  for (const [path, edit] of Object.entries(edits)) {
+    files[path] = edit.source;
+    if (edit.live !== undefined) sent[path] = edit.live;
+  }
   await help.ask('setFiles', { files });
   setStatus('Loading the mods...');
-  show(await askGame('start', { seed, files }));
+  show(await askGame('start', { seed, files: sent }));
   openFile('monsters/goblin.smolt');
   setStatus('Ready');
   canvas.focus();

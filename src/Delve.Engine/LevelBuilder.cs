@@ -43,6 +43,7 @@ public sealed class LevelBuilder
     [Doc("Sets one tile; outside the map is ignored.")]
     public void SetTile(int x, int y, Tile tile)
     {
+        Building();
         if (Map.InBounds(new Position(x, y)))
             Map.SetTile(new Position(x, y), tile);
     }
@@ -51,6 +52,7 @@ public sealed class LevelBuilder
     [Doc("Sets every tile.")]
     public void Fill(Tile tile)
     {
+        Building();
         for (int y = 0; y < Height; y++)
         for (int x = 0; x < Width; x++)
             Map.SetTile(new Position(x, y), tile);
@@ -77,17 +79,43 @@ public sealed class LevelBuilder
     }
 
     [Doc("Where the player starts.")]
-    public void PlacePlayer(Position pos) => Player = pos;
+    public void PlacePlayer(Position pos)
+    {
+        Building();
+        Player = pos;
+    }
 
     [Doc("Puts the stairs down there.")]
     public void PlaceStairs(Position pos) => SetTile(pos.X, pos.Y, Tile.StairsDown);
 
     /// <summary>A monster to make once the floor is built (refused then if the tile isn't free).</summary>
     [Doc("A monster to make there once the floor is built.")]
-    public void Spawn(string kind, Position pos) => spawns.Add((kind, pos));
+    public void Spawn(string kind, Position pos)
+    {
+        Building();
+        spawns.Add((kind, pos));
+    }
 
     [Doc("An item to put there once the floor is built.")]
-    public void PlaceItem(string kind, Position pos) => placedItems.Add((kind, pos));
+    public void PlaceItem(string kind, Position pos)
+    {
+        Building();
+        placedItems.Add((kind, pos));
+    }
+
+    /// <summary>
+    /// Set once generate has returned: the map is then the live floor's, so a builder a mod kept
+    /// can't change it during play.
+    /// </summary>
+    internal bool Built { get; set; }
+
+    private void Building()
+    {
+        if (Built)
+            throw new ScriptError(
+                "This level is already built: a builder only works while generate runs."
+            );
+    }
 
     private void Carve(int x, int y)
     {

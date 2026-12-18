@@ -57,6 +57,9 @@ public sealed class Content
             files.Add((file, registrations));
     }
 
+    /// <summary>Forgets what a file registered.</summary>
+    public void Remove(string file) => files.RemoveAll(f => f.File == file);
+
     public MonsterKind? Monster(string id) => Latest(r => r.Monsters.GetValueOrDefault(id));
 
     public ItemKind? Item(string id) => Latest(r => r.Items.GetValueOrDefault(id));

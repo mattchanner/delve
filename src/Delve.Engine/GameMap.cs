@@ -9,14 +9,17 @@ public enum Tile
     StairsDown,
 }
 
-/// <summary>A floor's tiles, and which of them the player sees now or has seen before.</summary>
+/// <summary>
+/// A floor's tiles, and which of them the player sees now or has seen before. Read-only to
+/// scripts: only the engine and a generator's <see cref="LevelBuilder"/> change it.
+/// </summary>
 public sealed class GameMap
 {
     private readonly Tile[] tiles;
     private readonly bool[] visible;
     private readonly bool[] remembered;
 
-    public GameMap(int width, int height)
+    internal GameMap(int width, int height)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
@@ -36,7 +39,7 @@ public sealed class GameMap
     /// <summary>The tile at a position; outside the map is wall.</summary>
     public Tile TileAt(Position pos) => InBounds(pos) ? tiles[Index(pos)] : Tile.Wall;
 
-    public void SetTile(Position pos, Tile tile)
+    internal void SetTile(Position pos, Tile tile)
     {
         if (!InBounds(pos))
             throw new ArgumentOutOfRangeException(nameof(pos), $"{pos} is outside the map.");
@@ -54,10 +57,10 @@ public sealed class GameMap
 
     public bool IsRemembered(Position pos) => InBounds(pos) && remembered[Index(pos)];
 
-    public void ClearVisible() => Array.Clear(visible);
+    internal void ClearVisible() => Array.Clear(visible);
 
     /// <summary>Marks a position seen now, and so remembered.</summary>
-    public void MarkVisible(Position pos)
+    internal void MarkVisible(Position pos)
     {
         if (!InBounds(pos))
             return;

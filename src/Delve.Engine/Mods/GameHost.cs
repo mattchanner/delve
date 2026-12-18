@@ -16,10 +16,14 @@ public static class GameHost
     /// <summary>The most bytes one script call may allocate (64 MB).</summary>
     public const long MaxMemory = 64L * 1024 * 1024;
 
+    private static readonly string[] Withheld = ["Random", "sleep", "input"];
+
     public static void Configure(SmoltLang smolt, Registrar registrar)
     {
-        // The safe built-ins, less Random: a run must replay from its seed, so mods use world.random.
-        smolt.UseBuiltins(Builtins.Safe.Where(name => name != "Random"));
+        // The safe built-ins, less Random (a run must replay from its seed, so mods use
+        // world.random) and those that wait: in a browser sleep spins without counting steps, so
+        // no limit could stop it, and there is nothing for input to read.
+        smolt.UseBuiltins(Builtins.Safe.Where(name => !Withheld.Contains(name)));
         smolt.Imports = ImportPolicy.Scripts;
         smolt.MaxSteps = MaxSteps;
         smolt.MaxMemory = MaxMemory;

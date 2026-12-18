@@ -3,7 +3,7 @@
 // { id, op, ... } with op one of start, newGame, command, update, console; each reply's result is
 // GameService's JSON, parsed.
 
-import { dotnet } from './_framework/dotnet.js';
+import { dotnet } from './_framework/dotnet.js?v=dev';
 
 let exports = null;
 const waiting = [];

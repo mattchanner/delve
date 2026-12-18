@@ -29,6 +29,16 @@ Delve and is input for a later Smolt release.
    (`fun act(me: Monster, world: World)`), which also check at run time; the host could say
    (through the delegate type or the description) what a callback receives.
 
+8. **`sleep` can't be stopped in a browser.** It is in `Builtins.Safe`, but under
+   `OperatingSystem.IsBrowser()` it waits by spinning on the clock, counting no steps, and a
+   `Timeout` can't fire on the only thread, so `sleep(100000)` holds the game worker however the
+   host sets its limits. Delve withholds it. `Builtins.Safe` could leave it out, or a browser
+   sleep could count towards `MaxSteps`.
+9. **`MaxMemory` can't stop one large allocation inside a host call.** It compares allocation
+   after the fact (`CheckCancelled`), so a host constructor a script can call with sizes
+   (`GameMap(20000, 20000)`) allocates first. Delve's map constructor is internal; a host must
+   check sizes itself, which `docs/embedding.md` could say.
+
 ## Measurements
 
 Spike (Task 2), Release publish, headless Chrome 2026-12, Windows 11 laptop: 20 monsters each
