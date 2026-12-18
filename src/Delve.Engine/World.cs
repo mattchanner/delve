@@ -1,3 +1,5 @@
+using Smolt.Modules;
+
 namespace Delve.Engine;
 
 /// <summary>
@@ -26,20 +28,36 @@ public sealed class World
 
     internal Content Content { get; }
 
+    [Doc("The seed this run started from.")]
     public int Seed { get; }
+
+    [Doc("You.")]
     public Player Player { get; } = new();
+
+    [Doc("Which floor this is, from 1 to 5.")]
     public int Level { get; private set; }
+
+    [Doc("The floor's tiles: tileAt(pos), isWalkable(pos), isVisible(pos), width and height.")]
     public GameMap Map { get; private set; } = new(1, 1);
+
+    [Doc("How many turns have passed.")]
     public int Turn { get; private set; }
+
+    [Doc(
+        "The run's random numbers: int(min, max), chance(p), pick(list). Use these, so a run replays from its seed."
+    )]
     public GameRandom Random { get; }
 
     /// <summary>The living monsters on this floor, in the order they came.</summary>
+    [Doc("The living monsters on this floor.")]
     public IReadOnlyList<Monster> Monsters => [.. monsters.Where(m => !m.IsDead)];
 
     /// <summary>The items lying on this floor.</summary>
+    [Doc("The items lying on this floor.")]
     public IReadOnlyList<Item> Items => [.. items];
 
     /// <summary>The messages so far, oldest first (the last 100).</summary>
+    [Doc("The messages so far, oldest first.")]
     public IReadOnlyList<string> Log => [.. log];
 
     public bool IsOver { get; private set; }
@@ -49,6 +67,7 @@ public sealed class World
     // --- What mods call ------------------------------------------------------------------------
 
     /// <summary>Adds a line to the message log.</summary>
+    [Doc("Adds a line to the message log.")]
     public void Message(string text)
     {
         log.Add(text);
@@ -57,6 +76,7 @@ public sealed class World
     }
 
     /// <summary>Makes a monster of a registered kind on a free floor tile, or nil.</summary>
+    [Doc("Makes a monster of a registered kind on a free floor tile; nil if it can't.")]
     public Monster? SpawnAt(string kind, Position at)
     {
         MonsterKind? definition = Content.Monster(kind);
@@ -68,6 +88,7 @@ public sealed class World
     }
 
     /// <summary>Makes a monster on the nearest free tile to an actor (within 5), or nil.</summary>
+    [Doc("Makes a monster on the nearest free tile to an actor; nil if there's no room.")]
     public Monster? SpawnNear(string kind, Actor near)
     {
         for (int radius = 1; radius <= 5; radius++)
@@ -80,6 +101,7 @@ public sealed class World
     }
 
     /// <summary>Puts an item of a registered kind on a walkable tile, or nil.</summary>
+    [Doc("Puts an item of a registered kind on a floor tile; nil if it can't.")]
     public Item? PlaceItem(string kind, Position at)
     {
         if (Content.Item(kind) == null || !Map.IsWalkable(at))
@@ -90,22 +112,27 @@ public sealed class World
     }
 
     /// <summary>Steps an actor one tile; false (and nothing moves) into a wall or another actor.</summary>
+    [Doc("Steps an actor one tile; false into a wall or another actor.")]
     public bool Move(Actor actor, Direction direction) =>
         StepTo(actor, actor.Pos.Step(direction), false);
 
     /// <summary>Steps one tile ignoring walls, staying on the map and off other actors.</summary>
+    [Doc("Steps one tile, through walls if need be; false off the map or into another actor.")]
     public bool MoveThrough(Actor actor, Direction direction) =>
         StepTo(actor, actor.Pos.Step(direction), true);
 
     /// <summary>Steps towards a place, going round something in the way when it can.</summary>
+    [Doc("Steps an actor towards a place, going round something in the way; false if it can't.")]
     public bool MoveTowards(Actor actor, Position target) =>
         StepBy(actor, step => Squared(step, target) < Squared(actor.Pos, target), target, true);
 
     /// <summary>Steps away from a place, as far as it can get in one step.</summary>
+    [Doc("Steps an actor away from a place; false if it can't.")]
     public bool MoveAway(Actor actor, Position from) =>
         StepBy(actor, step => Squared(step, from) > Squared(actor.Pos, from), from, false);
 
     /// <summary>Moves an actor straight to a free walkable tile (a scroll of teleport).</summary>
+    [Doc("Moves an actor straight to a free floor tile; false if it isn't one.")]
     public bool Teleport(Actor actor, Position to)
     {
         if (!IsFree(to))
@@ -118,6 +145,9 @@ public sealed class World
     /// One actor hits another: <paramref name="damage"/>, or 1 to the attacker's attack at random.
     /// Returns the damage dealt.
     /// </summary>
+    [Doc(
+        "One actor hits another, for damage or 1 to its attack at random. Returns the damage dealt."
+    )]
     public int Attack(Actor attacker, Actor target, int? damage = null)
     {
         if (attacker.IsDead || target.IsDead)
@@ -134,6 +164,7 @@ public sealed class World
     }
 
     /// <summary>The living monsters within a distance of a place, nearest first.</summary>
+    [Doc("The living monsters within a distance of a place, nearest first.")]
     public IReadOnlyList<Monster> MonstersNear(Position pos, int radius) =>
         [
             .. monsters
@@ -141,9 +172,11 @@ public sealed class World
                 .OrderBy(m => m.Pos.DistanceTo(pos)),
         ];
 
+    [Doc("The items lying at a place.")]
     public IReadOnlyList<Item> ItemsAt(Position pos) => [.. items.Where(i => i.Pos == pos)];
 
     /// <summary>Whether an actor has a clear line to a place within sight.</summary>
+    [Doc("Whether an actor has a clear line to a place within sight (8 tiles).")]
     public bool CanSee(Actor actor, Position pos)
     {
         if (actor is Player)
@@ -154,6 +187,7 @@ public sealed class World
     }
 
     /// <summary>The player or living monster standing there, or nil.</summary>
+    [Doc("The player or monster standing at a place, or nil.")]
     public Actor? ActorAt(Position pos) =>
         Player.Pos == pos && !Player.IsDead
             ? Player

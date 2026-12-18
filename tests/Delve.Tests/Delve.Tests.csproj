@@ -15,4 +15,10 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Delve.Engine\Delve.Engine.csproj" />
   </ItemGroup>
+  <!-- The web project builds only for the browser, so its plain classes are compiled in here. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\Delve.Web\HelpService.cs" />
+    <Compile Include="..\..\src\Delve.Web\GameService.cs" />
+    <Compile Include="..\..\src\Delve.Web\WebJson.cs" />
+  </ItemGroup>
 </Project>

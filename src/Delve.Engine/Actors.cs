@@ -1,3 +1,5 @@
+using Smolt.Modules;
+
 namespace Delve.Engine;
 
 /// <summary>
@@ -9,8 +11,10 @@ public abstract class Actor
 {
     private int hp;
 
+    [Doc("Where it stands.")]
     public Position Pos { get; internal set; }
 
+    [Doc("Its health; setting it keeps it from 0 to maxHp.")]
     public int Hp
     {
         get => Math.Min(hp, MaxHp);
@@ -25,9 +29,11 @@ public abstract class Actor
     /// <summary>What messages call it: "goblin", or "you" for the player.</summary>
     public abstract string Name { get; }
 
+    [Doc("Whether its health is gone.")]
     public bool IsDead => Hp <= 0;
 
     /// <summary>A map a mod may keep its own data in, kept across turns and reloads.</summary>
+    [Doc("A map a mod may keep its own data in, kept across turns and reloads.")]
     public IDictionary<string, object?> State { get; } = new Dictionary<string, object?>();
 
     /// <summary>Who last hurt it, for kill hooks and the cause of death.</summary>
@@ -53,6 +59,7 @@ public sealed class Player : Actor
     public override string Name => "you";
 
     /// <summary>What you carry, in the order picked up.</summary>
+    [Doc("What you carry, in the order picked up.")]
     public IReadOnlyList<Item> Inventory => [.. inventory];
 }
 
@@ -74,6 +81,7 @@ public sealed class Monster : Actor
         StartWith(kind.MaxHp);
     }
 
+    [Doc("The id it was registered with, such as \"goblin\".")]
     public string Kind => last.Id;
 
     /// <summary>The kind's definition now, or null when no mod registers it any more.</summary>
@@ -92,6 +100,8 @@ public sealed class Monster : Actor
 
     public override int MaxHp => Current.MaxHp;
     public override int Attack => Current.Attack;
+
+    [Doc("How many times it acts each turn, from 1 to 3.")]
     public int Speed => Current.Speed;
     public override string Glyph => Current.Glyph;
     public override string Colour => Current.Colour;

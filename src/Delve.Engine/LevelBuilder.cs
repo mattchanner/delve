@@ -1,3 +1,5 @@
+using Smolt.Modules;
+
 namespace Delve.Engine;
 
 /// <summary>
@@ -22,12 +24,14 @@ public sealed class LevelBuilder
     internal GameMap Map { get; }
 
     /// <summary>Which floor this is, from 1 to 5.</summary>
+    [Doc("Which floor this is, from 1 to 5.")]
     public int Number { get; }
 
     public int Width => Map.Width;
     public int Height => Map.Height;
 
     /// <summary>The run's random numbers.</summary>
+    [Doc("The run's random numbers.")]
     public GameRandom Random { get; }
 
     /// <summary>Where the player starts, once placed.</summary>
@@ -36,6 +40,7 @@ public sealed class LevelBuilder
     public Tile TileAt(Position pos) => Map.TileAt(pos);
 
     /// <summary>Sets one tile; outside the map is ignored.</summary>
+    [Doc("Sets one tile; outside the map is ignored.")]
     public void SetTile(int x, int y, Tile tile)
     {
         if (Map.InBounds(new Position(x, y)))
@@ -43,6 +48,7 @@ public sealed class LevelBuilder
     }
 
     /// <summary>Sets every tile.</summary>
+    [Doc("Sets every tile.")]
     public void Fill(Tile tile)
     {
         for (int y = 0; y < Height; y++)
@@ -51,6 +57,7 @@ public sealed class LevelBuilder
     }
 
     /// <summary>Carves floor over x to x + width - 1 and y to y + height - 1; returns its middle.</summary>
+    [Doc("Carves floor over a rectangle (x, y, width, height); returns its middle.")]
     public Position Room(int x, int y, int width, int height)
     {
         for (int row = y; row < y + height; row++)
@@ -60,6 +67,7 @@ public sealed class LevelBuilder
     }
 
     /// <summary>Carves an L-shaped corridor: along x first, then along y.</summary>
+    [Doc("Carves an L-shaped corridor between two places: along x, then along y.")]
     public void Corridor(Position from, Position to)
     {
         for (int x = Math.Min(from.X, to.X); x <= Math.Max(from.X, to.X); x++)
@@ -68,13 +76,17 @@ public sealed class LevelBuilder
             Carve(to.X, y);
     }
 
+    [Doc("Where the player starts.")]
     public void PlacePlayer(Position pos) => Player = pos;
 
+    [Doc("Puts the stairs down there.")]
     public void PlaceStairs(Position pos) => SetTile(pos.X, pos.Y, Tile.StairsDown);
 
     /// <summary>A monster to make once the floor is built (refused then if the tile isn't free).</summary>
+    [Doc("A monster to make there once the floor is built.")]
     public void Spawn(string kind, Position pos) => spawns.Add((kind, pos));
 
+    [Doc("An item to put there once the floor is built.")]
     public void PlaceItem(string kind, Position pos) => placedItems.Add((kind, pos));
 
     private void Carve(int x, int y)

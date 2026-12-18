@@ -3,7 +3,7 @@ import "lib/ai" as ai
 
 const range = 3
 
-fun act(me, world) {
+fun act(me: Monster, world: World) {
     let player = world.player
     if (!world.canSee(me, player.pos)) return ai.wander(me, world)
     if (me.pos.distanceTo(player.pos) <= range + 1 and world.random.chance(0.6)) {

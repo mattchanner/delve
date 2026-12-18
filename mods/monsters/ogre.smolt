@@ -1,7 +1,7 @@
 // Ogres are slow and hit very hard: they act every other turn. They only appear deep down.
 import "lib/ai" as ai
 
-fun act(me, world) {
+fun act(me: Monster, world: World) {
     me.state["resting"] = !(me.state["resting"] ?? false)
     if (me.state["resting"]) return
     if (world.canSee(me, world.player.pos)) ai.chase(me, world.player, world)

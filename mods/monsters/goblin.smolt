@@ -4,7 +4,7 @@
 //     if (me.hp < me.maxHp / 2) return ai.flee(me, world.player, world)
 import "lib/ai" as ai
 
-fun act(me, world) {
+fun act(me: Monster, world: World) {
     let player = world.player
     if (world.canSee(me, player.pos)) ai.chase(me, player, world)
     else ai.wander(me, world)

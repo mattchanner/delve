@@ -109,8 +109,8 @@ public class BuiltInModTests
         Assert.Contains("//     " + Hint, goblin);
 
         string edited = goblin.Replace(
-            "fun act(me, world) {\n",
-            "fun act(me, world) {\n    " + Hint + "\n"
+            "fun act(me: Monster, world: World) {\n",
+            "fun act(me: Monster, world: World) {\n    " + Hint + "\n"
         );
 
         Assert.Empty(runtime.Update("monsters/goblin.smolt", edited));

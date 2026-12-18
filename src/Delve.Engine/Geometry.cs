@@ -1,3 +1,5 @@
+using Smolt.Modules;
+
 namespace Delve.Engine;
 
 /// <summary>One of the eight ways to step on the grid.</summary>
@@ -50,6 +52,7 @@ public static class Directions
 public readonly record struct Position(int X, int Y)
 {
     /// <summary>The position one step away.</summary>
+    [Doc("The position one step away in a direction.")]
     public Position Step(Direction direction)
     {
         (int dx, int dy) = Directions.Offset(direction);
@@ -57,9 +60,11 @@ public readonly record struct Position(int X, int Y)
     }
 
     /// <summary>Steps needed to get there, diagonals counting one (Chebyshev distance).</summary>
+    [Doc("Steps needed to get there, diagonals counting one.")]
     public int DistanceTo(Position other) => Math.Max(Math.Abs(other.X - X), Math.Abs(other.Y - Y));
 
     /// <summary>The step that goes most directly towards another position (North when it's here).</summary>
+    [Doc("The step that goes most directly towards another position.")]
     public Direction DirectionTo(Position other) =>
         Directions.Of(other.X - X, other.Y - Y) ?? Direction.North;
 
