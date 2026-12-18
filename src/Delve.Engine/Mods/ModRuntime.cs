@@ -26,10 +26,14 @@ public sealed class ModRuntime : IModHooks
     private StringBuilder? consoleOutput;
     private World? world;
 
+    // Whether the last Call reported an error instead of returning.
+    private bool lastCallFailed;
+
     public ModRuntime(IReadOnlyDictionary<string, string> files)
     {
         smolt = new SmoltLang(new LineWriter(Printed), TextWriter.Null);
         GameHost.Configure(smolt, registrar);
+        Content.Replace("(engine)", EngineContent);
         foreach (
             string path in files.Keys.Order(StringComparer.Ordinal).OrderBy(p => !IsLibrary(p))
         )
@@ -40,6 +44,15 @@ public sealed class ModRuntime : IModHooks
         foreach (string path in order)
             Load(path);
     }
+
+    // What the game needs whatever the mods do: the amulet that wins it. A mod may replace it.
+    private static readonly Registrations EngineContent = Registrations.Empty with
+    {
+        Items = new Dictionary<string, ItemKind>
+        {
+            ["amulet"] = new("amulet", "the Amulet of Delve", "\"", "yellow", null, null),
+        },
+    };
 
     /// <summary>The kinds the mods registered.</summary>
     public Content Content { get; } = new();
@@ -153,8 +166,66 @@ public sealed class ModRuntime : IModHooks
 
     public void Generate(World world, int level)
     {
-        (GameMap map, Position player) = FallbackLevel.OpenRoom();
-        world.BeginLevel(map, player);
+        LevelBuilder? built = null;
+        if (Content.Generator is { } generator)
+        {
+            LevelBuilder builder = new(level, world.Random);
+            string file = Content.FileOfGenerator ?? "?";
+            Call(file, generator.Generate, builder);
+            string? invalid = lastCallFailed ? null : Invalid(builder);
+            if (invalid != null)
+                Report(new ModProblem(file, 0, 0, invalid, [], true));
+            else if (!lastCallFailed)
+                built = builder;
+        }
+        if (built == null)
+        {
+            built = new LevelBuilder(level, world.Random);
+            FallbackLevel.Build(built, Content.MonsterIds, Content.ItemIds);
+        }
+
+        world.BeginLevel(built.Map, built.Player!.Value);
+        foreach ((string kind, Position at) in built.spawns)
+            world.SpawnAt(kind, at);
+        foreach ((string kind, Position at) in built.placedItems)
+            world.PlaceItem(kind, at);
+        if (level == World.LastLevel && !world.Items.Any(i => i.Kind == "amulet"))
+            PlaceAmulet(world);
+    }
+
+    private static string? Invalid(LevelBuilder level)
+    {
+        if (level.Player is not { } player || !level.Map.IsWalkable(player))
+            return "The generator didn't place the player on a floor tile.";
+        if (level.Number < World.LastLevel && !HasStairs(level.Map))
+            return $"The generator didn't place stairs down on floor {level.Number}.";
+        return null;
+    }
+
+    private static bool HasStairs(GameMap map)
+    {
+        for (int y = 0; y < map.Height; y++)
+        for (int x = 0; x < map.Width; x++)
+            if (map.TileAt(new Position(x, y)) == Tile.StairsDown)
+                return true;
+        return false;
+    }
+
+    // Somewhere walkable away from the player, preferring further away.
+    private static void PlaceAmulet(World world)
+    {
+        List<Position> floor = [];
+        for (int y = 0; y < world.Map.Height; y++)
+        for (int x = 0; x < world.Map.Width; x++)
+            if (world.Map.IsWalkable(new Position(x, y)) && new Position(x, y) != world.Player.Pos)
+                floor.Add(new Position(x, y));
+        if (floor.Count == 0)
+            return;
+        int far = floor.Max(p => p.DistanceTo(world.Player.Pos));
+        world.PlaceItem(
+            "amulet",
+            world.Random.Choose([.. floor.Where(p => p.DistanceTo(world.Player.Pos) >= far / 2)])
+        );
     }
 
     // --- Running files -------------------------------------------------------------------------
@@ -195,9 +266,12 @@ public sealed class ModRuntime : IModHooks
     // Calls a mod's function for the game; an error is reported on the file, and gives nil.
     private object? Call(string? file, ScriptValue function, params object?[] arguments)
     {
+        lastCallFailed = true;
         try
         {
-            return smolt.Call(function, arguments);
+            object? result = smolt.Call(function, arguments);
+            lastCallFailed = false;
+            return result;
         }
         catch (ScriptException error)
         {

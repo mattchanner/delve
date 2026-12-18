@@ -17,6 +17,9 @@ public class ModRuntimeTests
     {
         ModRuntime runtime = new(files.ToDictionary(f => f.Path, f => f.Source));
         runtime.NewGame(1);
+        // An empty open room, so tests place what they need.
+        (GameMap map, Position player) = FallbackLevel.OpenRoom();
+        runtime.World.BeginLevel(map, player);
         return runtime;
     }
 
