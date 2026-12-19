@@ -81,7 +81,7 @@ public class ModRuntimeTests
             """monster("goblin", { glyph: "G", hp: 9, atack: 2 })"""
         );
 
-        Assert.Contains("has no key 'atack'", Assert.Single(problems).Message);
+        Assert.Contains("MonsterDefinition has no 'atack'", Assert.Single(problems).Message);
         Assert.True(Assert.Single(problems).IsRuntime);
         Assert.Equal("g", runtime.World.Content.Monster("goblin")!.Glyph);
     }
