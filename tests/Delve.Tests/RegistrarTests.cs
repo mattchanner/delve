@@ -50,9 +50,8 @@ public class RegistrarTests
     {
         (_, string? error) = Register("""monster("goblin", { glyph: "g" })""");
 
-        // Smolt 0.18.0 names a missing key by the .NET parameter ('Hp'), not as scripts write it.
         Assert.Equal(
-            "monster expects a MonsterDefinition for definition, but no 'Hp' was given for MonsterDefinition.",
+            "monster expects a MonsterDefinition for definition, but no 'hp' was given for MonsterDefinition.",
             error
         );
     }
@@ -63,7 +62,7 @@ public class RegistrarTests
         (_, string? error) = Register("""monster("goblin", { glyph: "g", hp: "seven" })""");
 
         Assert.Equal(
-            "monster expects a MonsterDefinition for definition, but definition.Hp is a string.",
+            "monster expects a MonsterDefinition for definition, but definition.hp is a string.",
             error
         );
     }
@@ -74,7 +73,7 @@ public class RegistrarTests
         (_, string? error) = Register("""monster("goblin", { glyph: "g", hp: 7, act: 3 })""");
 
         Assert.Equal(
-            "monster expects a MonsterDefinition for definition, but definition.Act is a number.",
+            "monster expects a MonsterDefinition for definition, but definition.act is a number.",
             error
         );
     }
@@ -130,7 +129,7 @@ public class RegistrarTests
         (_, string? error) = Register("""item("potion", { glyph: "!" })""");
 
         Assert.Equal(
-            "item expects a ItemDefinition for definition, but no 'Name' was given for ItemDefinition.",
+            "item expects an ItemDefinition for definition, but no 'name' was given for ItemDefinition.",
             error
         );
     }
