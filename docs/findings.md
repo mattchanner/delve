@@ -1,7 +1,8 @@
 # Findings for Smolt
 
 What building Delve on Smolt (from NuGet) found awkward or missing, first on 0.17.0. Smolt 0.18.0
-fixed every one; each says what changed in Delve when it moved to 0.18.0.
+fixed every one; each says what changed in Delve when it moved to 0.18.0. 0.18.1 names keys in
+those errors as scripts write them (`hp`, not `Hp`).
 
 1. **Unknown keys are ignored when a map becomes a host object.** `Interop.Build` drops keys the
    type has no place for, so `monster("goblin", { atack: 2 })` would lose the typo silently.
