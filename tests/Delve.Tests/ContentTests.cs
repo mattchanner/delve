@@ -105,8 +105,8 @@ public class ContentTests
     public void Latest_generator_wins()
     {
         Content content = new();
-        GeneratorKind a = new(Function("level => nil"));
-        GeneratorKind b = new(Function("level => nil"));
+        GeneratorKind a = new(_ => null);
+        GeneratorKind b = new(_ => null);
         content.Replace("a.smolt", Registrations.Empty with { Generator = a });
         content.Replace("b.smolt", Registrations.Empty with { Generator = b });
 

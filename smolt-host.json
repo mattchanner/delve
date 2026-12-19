@@ -44,6 +44,13 @@
       "constructor": {
         "signatures": [
           "World(seed, content, hooks)"
+        ],
+        "parameters": [
+          null,
+          {
+            "type": "Delve.Engine.Content"
+          },
+          null
         ]
       },
       "statics": {
@@ -136,7 +143,13 @@
       "signatures": [
         "monster(id, definition)"
       ],
-      "returns": "nil"
+      "returns": "nil",
+      "parameters": [
+        null,
+        {
+          "type": "Delve.Engine.MonsterDefinition"
+        }
+      ]
     },
     {
       "name": "item",
@@ -145,7 +158,13 @@
       "signatures": [
         "item(id, definition)"
       ],
-      "returns": "nil"
+      "returns": "nil",
+      "parameters": [
+        null,
+        {
+          "type": "Delve.Engine.ItemDefinition"
+        }
+      ]
     },
     {
       "name": "generator",
@@ -154,7 +173,12 @@
       "signatures": [
         "generator(definition)"
       ],
-      "returns": "nil"
+      "returns": "nil",
+      "parameters": [
+        {
+          "type": "Delve.Engine.GeneratorDefinition"
+        }
+      ]
     },
     {
       "name": "on",
@@ -220,6 +244,92 @@
         }
       ]
     },
+    "Delve.Engine.Content": {
+      "name": "Content",
+      "methods": [
+        {
+          "name": "fileOfItem",
+          "signatures": [
+            "fileOfItem(id)"
+          ],
+          "returns": "string"
+        },
+        {
+          "name": "fileOfMonster",
+          "signatures": [
+            "fileOfMonster(id)"
+          ],
+          "returns": "string"
+        },
+        {
+          "name": "hooksFor",
+          "signatures": [
+            "hooksFor(evt)"
+          ],
+          "returns": "list"
+        },
+        {
+          "name": "hooksWithFiles",
+          "signatures": [
+            "hooksWithFiles(evt)"
+          ],
+          "returns": "list"
+        },
+        {
+          "name": "item",
+          "signatures": [
+            "item(id)"
+          ],
+          "returnsType": "Delve.Engine.ItemKind"
+        },
+        {
+          "name": "monster",
+          "signatures": [
+            "monster(id)"
+          ],
+          "returnsType": "Delve.Engine.MonsterKind"
+        },
+        {
+          "name": "remove",
+          "signatures": [
+            "remove(file)"
+          ],
+          "returns": "nil"
+        },
+        {
+          "name": "replace",
+          "signatures": [
+            "replace(file, registrations)"
+          ],
+          "returns": "nil",
+          "parameters": [
+            null,
+            {
+              "type": "Delve.Engine.Registrations"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "fileOfGenerator",
+          "returns": "string"
+        },
+        {
+          "name": "generator",
+          "returnsType": "Delve.Engine.GeneratorKind"
+        },
+        {
+          "name": "itemIds",
+          "returns": "list"
+        },
+        {
+          "name": "monsterIds",
+          "returns": "list"
+        }
+      ],
+      "keys": []
+    },
     "Delve.Engine.Direction": {
       "name": "Direction",
       "enum": [
@@ -241,42 +351,72 @@
           "signatures": [
             "inBounds(pos)"
           ],
-          "returns": "bool"
+          "returns": "bool",
+          "parameters": [
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "isRemembered",
           "signatures": [
             "isRemembered(pos)"
           ],
-          "returns": "bool"
+          "returns": "bool",
+          "parameters": [
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "isTransparent",
           "signatures": [
             "isTransparent(pos)"
           ],
-          "returns": "bool"
+          "returns": "bool",
+          "parameters": [
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "isVisible",
           "signatures": [
             "isVisible(pos)"
           ],
-          "returns": "bool"
+          "returns": "bool",
+          "parameters": [
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "isWalkable",
           "signatures": [
             "isWalkable(pos)"
           ],
-          "returns": "bool"
+          "returns": "bool",
+          "parameters": [
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "tileAt",
           "signatures": [
             "tileAt(pos)"
           ],
-          "returnsType": "Delve.Engine.Tile"
+          "returnsType": "Delve.Engine.Tile",
+          "parameters": [
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         }
       ],
       "properties": [
@@ -318,6 +458,82 @@
         }
       ]
     },
+    "Delve.Engine.GeneratorDefinition": {
+      "name": "GeneratorDefinition",
+      "bases": [
+        "IEquatable`1"
+      ],
+      "methods": [
+        {
+          "name": "<Clone>$",
+          "signatures": [
+            "<Clone>$()"
+          ],
+          "returnsType": "Delve.Engine.GeneratorDefinition"
+        },
+        {
+          "name": "equals",
+          "signatures": [
+            "equals(obj)"
+          ],
+          "returns": "bool"
+        }
+      ],
+      "properties": [
+        {
+          "name": "generate",
+          "doc": "Builds a floor: generate(level), placing the player and the stairs."
+        }
+      ],
+      "keys": [
+        {
+          "name": "generate",
+          "required": true,
+          "doc": "Builds a floor: generate(level), placing the player and the stairs.",
+          "text": "function",
+          "callback": [
+            "Delve.Engine.LevelBuilder"
+          ]
+        }
+      ]
+    },
+    "Delve.Engine.GeneratorKind": {
+      "name": "GeneratorKind",
+      "bases": [
+        "IEquatable`1"
+      ],
+      "methods": [
+        {
+          "name": "<Clone>$",
+          "signatures": [
+            "<Clone>$()"
+          ],
+          "returnsType": "Delve.Engine.GeneratorKind"
+        },
+        {
+          "name": "equals",
+          "signatures": [
+            "equals(obj)"
+          ],
+          "returns": "bool"
+        }
+      ],
+      "properties": [
+        {
+          "name": "generate"
+        }
+      ],
+      "keys": [
+        {
+          "name": "generate",
+          "required": true,
+          "text": "function",
+          "callback": [
+            "Delve.Engine.LevelBuilder"
+          ]
+        }
+      ]
+    },
     "Delve.Engine.Item": {
       "name": "Item",
       "properties": [
@@ -346,6 +562,138 @@
         }
       ]
     },
+    "Delve.Engine.ItemDefinition": {
+      "name": "ItemDefinition",
+      "bases": [
+        "IEquatable`1"
+      ],
+      "methods": [
+        {
+          "name": "<Clone>$",
+          "signatures": [
+            "<Clone>$()"
+          ],
+          "returnsType": "Delve.Engine.ItemDefinition"
+        },
+        {
+          "name": "equals",
+          "signatures": [
+            "equals(obj)"
+          ],
+          "returns": "bool"
+        }
+      ],
+      "properties": [
+        {
+          "name": "colour",
+          "doc": "Its colour's name, such as \"green\".",
+          "returns": "string"
+        },
+        {
+          "name": "glyph",
+          "doc": "The one character it is drawn as.",
+          "returns": "string"
+        },
+        {
+          "name": "name",
+          "doc": "Its name, as the game's messages say it.",
+          "returns": "string"
+        },
+        {
+          "name": "onPickUp",
+          "doc": "Picking it up: onPickUp(item, who, world)."
+        },
+        {
+          "name": "onUse",
+          "doc": "Using it: onUse(item, user, world); returning true uses it up."
+        }
+      ],
+      "keys": [
+        {
+          "name": "name",
+          "required": true,
+          "doc": "Its name, as the game's messages say it.",
+          "text": "string"
+        },
+        {
+          "name": "glyph",
+          "required": true,
+          "doc": "The one character it is drawn as.",
+          "text": "string"
+        },
+        {
+          "name": "colour",
+          "doc": "Its colour's name, such as \"green\".",
+          "text": "string"
+        },
+        {
+          "name": "onUse",
+          "doc": "Using it: onUse(item, user, world); returning true uses it up.",
+          "text": "function",
+          "callback": [
+            "Delve.Engine.Item",
+            "Delve.Engine.Actor",
+            "Delve.Engine.World"
+          ]
+        },
+        {
+          "name": "onPickUp",
+          "doc": "Picking it up: onPickUp(item, who, world).",
+          "text": "function",
+          "callback": [
+            "Delve.Engine.Item",
+            "Delve.Engine.Actor",
+            "Delve.Engine.World"
+          ]
+        }
+      ]
+    },
+    "Delve.Engine.ItemKind": {
+      "name": "ItemKind",
+      "bases": [
+        "IEquatable`1"
+      ],
+      "methods": [
+        {
+          "name": "<Clone>$",
+          "signatures": [
+            "<Clone>$()"
+          ],
+          "returnsType": "Delve.Engine.ItemKind"
+        },
+        {
+          "name": "equals",
+          "signatures": [
+            "equals(obj)"
+          ],
+          "returns": "bool"
+        }
+      ],
+      "properties": [
+        {
+          "name": "colour",
+          "returns": "string"
+        },
+        {
+          "name": "glyph",
+          "returns": "string"
+        },
+        {
+          "name": "id",
+          "returns": "string"
+        },
+        {
+          "name": "name",
+          "returns": "string"
+        },
+        {
+          "name": "onPickUp"
+        },
+        {
+          "name": "onUse"
+        }
+      ]
+    },
     "Delve.Engine.LevelBuilder": {
       "name": "LevelBuilder",
       "methods": [
@@ -355,7 +703,15 @@
           "signatures": [
             "corridor(from, to)"
           ],
-          "returns": "nil"
+          "returns": "nil",
+          "parameters": [
+            {
+              "type": "Delve.Engine.Position"
+            },
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "fill",
@@ -371,7 +727,13 @@
           "signatures": [
             "placeItem(kind, pos)"
           ],
-          "returns": "nil"
+          "returns": "nil",
+          "parameters": [
+            null,
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "placePlayer",
@@ -379,7 +741,12 @@
           "signatures": [
             "placePlayer(pos)"
           ],
-          "returns": "nil"
+          "returns": "nil",
+          "parameters": [
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "placeStairs",
@@ -387,7 +754,12 @@
           "signatures": [
             "placeStairs(pos)"
           ],
-          "returns": "nil"
+          "returns": "nil",
+          "parameters": [
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "room",
@@ -410,14 +782,25 @@
           "signatures": [
             "spawn(kind, pos)"
           ],
-          "returns": "nil"
+          "returns": "nil",
+          "parameters": [
+            null,
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "tileAt",
           "signatures": [
             "tileAt(pos)"
           ],
-          "returnsType": "Delve.Engine.Tile"
+          "returnsType": "Delve.Engine.Tile",
+          "parameters": [
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         }
       ],
       "properties": [
@@ -501,6 +884,148 @@
         }
       ]
     },
+    "Delve.Engine.MonsterDefinition": {
+      "name": "MonsterDefinition",
+      "bases": [
+        "IEquatable`1"
+      ],
+      "methods": [
+        {
+          "name": "<Clone>$",
+          "signatures": [
+            "<Clone>$()"
+          ],
+          "returnsType": "Delve.Engine.MonsterDefinition"
+        },
+        {
+          "name": "equals",
+          "signatures": [
+            "equals(obj)"
+          ],
+          "returns": "bool"
+        }
+      ],
+      "properties": [
+        {
+          "name": "act",
+          "doc": "Its turn: act(me, world). Without it, it stands still."
+        },
+        {
+          "name": "attack",
+          "doc": "The damage its attacks do, from 0 to 999.",
+          "returns": "number"
+        },
+        {
+          "name": "colour",
+          "doc": "Its colour's name, such as \"green\".",
+          "returns": "string"
+        },
+        {
+          "name": "glyph",
+          "doc": "The one character it is drawn as.",
+          "returns": "string"
+        },
+        {
+          "name": "hp",
+          "doc": "Its health when it appears, from 1 to 999.",
+          "returns": "number"
+        },
+        {
+          "name": "speed",
+          "doc": "How many times it acts a turn, from 1 to 3.",
+          "returns": "number"
+        }
+      ],
+      "keys": [
+        {
+          "name": "glyph",
+          "required": true,
+          "doc": "The one character it is drawn as.",
+          "text": "string"
+        },
+        {
+          "name": "hp",
+          "required": true,
+          "doc": "Its health when it appears, from 1 to 999.",
+          "text": "number"
+        },
+        {
+          "name": "colour",
+          "doc": "Its colour's name, such as \"green\".",
+          "text": "string"
+        },
+        {
+          "name": "attack",
+          "doc": "The damage its attacks do, from 0 to 999.",
+          "text": "number"
+        },
+        {
+          "name": "speed",
+          "doc": "How many times it acts a turn, from 1 to 3.",
+          "text": "number"
+        },
+        {
+          "name": "act",
+          "doc": "Its turn: act(me, world). Without it, it stands still.",
+          "text": "function",
+          "callback": [
+            "Delve.Engine.Monster",
+            "Delve.Engine.World"
+          ]
+        }
+      ]
+    },
+    "Delve.Engine.MonsterKind": {
+      "name": "MonsterKind",
+      "bases": [
+        "IEquatable`1"
+      ],
+      "methods": [
+        {
+          "name": "<Clone>$",
+          "signatures": [
+            "<Clone>$()"
+          ],
+          "returnsType": "Delve.Engine.MonsterKind"
+        },
+        {
+          "name": "equals",
+          "signatures": [
+            "equals(obj)"
+          ],
+          "returns": "bool"
+        }
+      ],
+      "properties": [
+        {
+          "name": "act"
+        },
+        {
+          "name": "attack",
+          "returns": "number"
+        },
+        {
+          "name": "colour",
+          "returns": "string"
+        },
+        {
+          "name": "glyph",
+          "returns": "string"
+        },
+        {
+          "name": "id",
+          "returns": "string"
+        },
+        {
+          "name": "maxHp",
+          "returns": "number"
+        },
+        {
+          "name": "speed",
+          "returns": "number"
+        }
+      ]
+    },
     "Delve.Engine.Player": {
       "name": "Player",
       "bases": [
@@ -565,7 +1090,12 @@
           "signatures": [
             "directionTo(other)"
           ],
-          "returnsType": "Delve.Engine.Direction"
+          "returnsType": "Delve.Engine.Direction",
+          "parameters": [
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "distanceTo",
@@ -573,7 +1103,12 @@
           "signatures": [
             "distanceTo(other)"
           ],
-          "returns": "number"
+          "returns": "number",
+          "parameters": [
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "equals",
@@ -599,6 +1134,81 @@
           "name": "y",
           "returns": "number"
         }
+      ],
+      "keys": [
+        {
+          "name": "x",
+          "required": true,
+          "text": "number"
+        },
+        {
+          "name": "y",
+          "required": true,
+          "text": "number"
+        }
+      ]
+    },
+    "Delve.Engine.Registrations": {
+      "name": "Registrations",
+      "bases": [
+        "IEquatable`1"
+      ],
+      "methods": [
+        {
+          "name": "<Clone>$",
+          "signatures": [
+            "<Clone>$()"
+          ],
+          "returnsType": "Delve.Engine.Registrations"
+        },
+        {
+          "name": "equals",
+          "signatures": [
+            "equals(obj)"
+          ],
+          "returns": "bool"
+        }
+      ],
+      "properties": [
+        {
+          "name": "generator",
+          "returnsType": "Delve.Engine.GeneratorKind"
+        },
+        {
+          "name": "hooks",
+          "returns": "list"
+        },
+        {
+          "name": "items",
+          "returns": "list"
+        },
+        {
+          "name": "monsters",
+          "returns": "list"
+        }
+      ],
+      "keys": [
+        {
+          "name": "monsters",
+          "required": true,
+          "text": "list"
+        },
+        {
+          "name": "items",
+          "required": true,
+          "text": "list"
+        },
+        {
+          "name": "generator",
+          "required": true,
+          "text": "GeneratorKind",
+          "type": "Delve.Engine.GeneratorKind"
+        },
+        {
+          "name": "hooks",
+          "required": true,
+          "text": "list"
+        }
       ]
     },
     "Delve.Engine.Tile": {
@@ -619,7 +1229,12 @@
           "signatures": [
             "actorAt(pos)"
           ],
-          "returnsType": "Delve.Engine.Actor"
+          "returnsType": "Delve.Engine.Actor",
+          "parameters": [
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "attack",
@@ -636,7 +1251,13 @@
           "signatures": [
             "canSee(actor, pos)"
           ],
-          "returns": "bool"
+          "returns": "bool",
+          "parameters": [
+            null,
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "itemsAt",
@@ -644,7 +1265,12 @@
           "signatures": [
             "itemsAt(pos)"
           ],
-          "returns": "list"
+          "returns": "list",
+          "parameters": [
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "message",
@@ -660,7 +1286,13 @@
           "signatures": [
             "monstersNear(pos, radius)"
           ],
-          "returns": "list"
+          "returns": "list",
+          "parameters": [
+            {
+              "type": "Delve.Engine.Position"
+            },
+            null
+          ]
         },
         {
           "name": "move",
@@ -676,7 +1308,13 @@
           "signatures": [
             "moveAway(actor, from)"
           ],
-          "returns": "bool"
+          "returns": "bool",
+          "parameters": [
+            null,
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "moveThrough",
@@ -692,7 +1330,13 @@
           "signatures": [
             "moveTowards(actor, target)"
           ],
-          "returns": "bool"
+          "returns": "bool",
+          "parameters": [
+            null,
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "placeItem",
@@ -700,7 +1344,13 @@
           "signatures": [
             "placeItem(kind, at)"
           ],
-          "returnsType": "Delve.Engine.Item"
+          "returnsType": "Delve.Engine.Item",
+          "parameters": [
+            null,
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "spawnAt",
@@ -708,7 +1358,13 @@
           "signatures": [
             "spawnAt(kind, at)"
           ],
-          "returnsType": "Delve.Engine.Monster"
+          "returnsType": "Delve.Engine.Monster",
+          "parameters": [
+            null,
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         },
         {
           "name": "spawnNear",
@@ -724,7 +1380,13 @@
           "signatures": [
             "teleport(actor, to)"
           ],
-          "returns": "bool"
+          "returns": "bool",
+          "parameters": [
+            null,
+            {
+              "type": "Delve.Engine.Position"
+            }
+          ]
         }
       ],
       "properties": [

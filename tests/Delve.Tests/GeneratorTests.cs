@@ -121,6 +121,34 @@ public class GeneratorTests
     }
 
     [Fact]
+    public void A_failing_onPickUp_is_reported_on_its_file()
+    {
+        ModRuntime runtime = Start(
+            ("levels/generate.smolt", OneRoom),
+            (
+                "items/potion.smolt",
+                """
+                item("potion", {
+                    name: "potion", glyph: "!",
+                    onPickUp: (item, user, world) => item.nope()
+                })
+                """
+            )
+        );
+        World world = runtime.World;
+        world.Teleport(world.Player, new Position(4, 3));
+
+        world.PlayerTurn(new PickUpCommand());
+
+        ModProblem problem = Assert.Single(runtime.Problems);
+        Assert.Equal(
+            ("items/potion.smolt", 3, true),
+            (problem.File, problem.Line, problem.IsRuntime)
+        );
+        Assert.Single(world.Player.Inventory);
+    }
+
+    [Fact]
     public void Generator_failure_falls_back_and_reports()
     {
         ModRuntime runtime = Start(
