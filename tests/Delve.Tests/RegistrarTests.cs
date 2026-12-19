@@ -1,6 +1,7 @@
 using Delve.Engine;
 using Delve.Engine.Mods;
 using Smolt;
+using Smolt.Tooling;
 
 namespace Delve.Tests;
 
@@ -39,7 +40,7 @@ public class RegistrarTests
         (_, string? error) = Register("""monster("goblin", { glyph: "g", hp: 7, atack: 2 })""");
 
         Assert.Equal(
-            "monster \"goblin\" has no key 'atack'. Keys: glyph, colour, hp, attack, speed, act.",
+            "monster expects a MonsterDefinition for definition, but MonsterDefinition has no 'atack'. Its keys: glyph, hp, colour, attack, speed, act.",
             error
         );
     }
@@ -49,7 +50,11 @@ public class RegistrarTests
     {
         (_, string? error) = Register("""monster("goblin", { glyph: "g" })""");
 
-        Assert.Equal("monster \"goblin\" needs 'hp'.", error);
+        // Smolt 0.18.0 names a missing key by the .NET parameter ('Hp'), not as scripts write it.
+        Assert.Equal(
+            "monster expects a MonsterDefinition for definition, but no 'Hp' was given for MonsterDefinition.",
+            error
+        );
     }
 
     [Fact]
@@ -57,7 +62,10 @@ public class RegistrarTests
     {
         (_, string? error) = Register("""monster("goblin", { glyph: "g", hp: "seven" })""");
 
-        Assert.Equal("monster \"goblin\": 'hp' must be a number, not a string.", error);
+        Assert.Equal(
+            "monster expects a MonsterDefinition for definition, but definition.Hp is a string.",
+            error
+        );
     }
 
     [Fact]
@@ -65,7 +73,10 @@ public class RegistrarTests
     {
         (_, string? error) = Register("""monster("goblin", { glyph: "g", hp: 7, act: 3 })""");
 
-        Assert.Equal("monster \"goblin\": 'act' must be a function, not a number.", error);
+        Assert.Equal(
+            "monster expects a MonsterDefinition for definition, but definition.Act is a number.",
+            error
+        );
     }
 
     [Fact]
@@ -118,6 +129,40 @@ public class RegistrarTests
     {
         (_, string? error) = Register("""item("potion", { glyph: "!" })""");
 
-        Assert.Equal("item \"potion\" needs 'name'.", error);
+        Assert.Equal(
+            "item expects a ItemDefinition for definition, but no 'Name' was given for ItemDefinition.",
+            error
+        );
+    }
+
+    [Fact]
+    public void A_handler_must_be_a_function()
+    {
+        (_, string? error) = Register(
+            """
+            class Thing {}
+            on("kill", Thing())
+            """
+        );
+
+        Assert.Equal(
+            "on: the handler for 'kill' must be a function, not a value of type instance.",
+            error
+        );
+    }
+
+    [Fact]
+    public void An_inline_act_completes_world_members()
+    {
+        SmoltLang smolt = new(TextWriter.Null, TextWriter.Null);
+        GameHost.Configure(smolt, new Registrar());
+        string source = """monster("x", { glyph: "x", hp: 1, act: (me, world) => world. })""";
+        int column = source.IndexOf("world. ", StringComparison.Ordinal) + "world.".Length + 1;
+
+        CompletionResult result = smolt
+            .LanguageServiceFor(source, "monsters/x.smolt")
+            .GetCompletions(1, column);
+
+        Assert.Contains(result.Items, i => i.Label == "player");
     }
 }

@@ -42,17 +42,17 @@ public static class GameHost
 
         smolt.SetGlobal(
             "monster",
-            (Action<string, IDictionary<string, object?>>)registrar.Monster,
+            (Action<string, MonsterDefinition>)registrar.Monster,
             "Registers a kind of monster: monster(\"goblin\", { glyph: \"g\", hp: 7, attack: 2, act: (me, world) => ... })."
         );
         smolt.SetGlobal(
             "item",
-            (Action<string, IDictionary<string, object?>>)registrar.Item,
+            (Action<string, ItemDefinition>)registrar.Item,
             "Registers a kind of item: item(\"potion\", { name: \"potion\", glyph: \"!\", onUse: (item, user, world) => true })."
         );
         smolt.SetGlobal(
             "generator",
-            (Action<IDictionary<string, object?>>)registrar.Generator,
+            (Action<GeneratorDefinition>)registrar.Generator,
             "Registers the dungeon generator: generator({ generate: (level) => ... })."
         );
         smolt.SetGlobal(

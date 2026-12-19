@@ -58,12 +58,16 @@ The places to read, in order:
   built-ins less `Random`, imports of other mod files only, the limits, the game's types
   (`AddType<World>()` and friends) and the registration functions. The game, the editor's help
   and `smolt-host.json` all use it, so the editor offers exactly what a run allows.
-- `src/Delve.Engine/Mods/Registrar.cs`: `monster`, `item`, `generator` and `on`, checking each
-  definition's keys and values.
+- `src/Delve.Engine/Kinds.cs`: the definitions mods give, as records (`MonsterDefinition`,
+  `ItemDefinition`, `GeneratorDefinition`). Smolt builds them from the script's maps, refusing
+  a key they have no place for, and turns `act: (me, world) => ...` into a typed delegate, so the
+  editor completes the keys and the lambda's parameters.
+- `src/Delve.Engine/Mods/Registrar.cs`: `monster`, `item`, `generator` and `on`, checking the
+  ranges Delve allows.
 - `src/Delve.Engine/Mods/ModRuntime.cs`: loads each file as a host script in its own globals,
   replaces what a file registered when it runs again, re-runs importers when a `lib/` file
-  changes, calls mods for the game (`SmoltLang.Call` on the stored functions) and turns their
-  errors into problems instead of exceptions.
+  changes, calls mods for the game (the definitions' delegates, and `SmoltLang.Call` for hooks)
+  and turns their errors into problems instead of exceptions.
 - `src/Delve.Engine/World.cs`: the game. Its public members are what scripts see; the engine's
   own controls are internal, so the C#/Smolt boundary is the access modifiers.
 - `src/Delve.Web/`: `GameService` and `HelpService` (the editor's checks, completion, hover and
@@ -71,8 +75,8 @@ The places to read, in order:
   stays quick while the game runs a turn.
 - `web/`: the page, the workers and the editor (CodeMirror, adapted from Smolt's playground).
 
-`docs/findings.md` lists what building this found awkward or missing in Smolt, with the
-workarounds used here, and the measurements (a turn with 20 scripted monsters takes about 1 ms in
+`docs/findings.md` lists what building this found awkward or missing in Smolt 0.17.0, all
+fixed in 0.18.0, with what changed here, and the measurements (a turn with 20 scripted monsters takes about 1 ms in
 the browser). `docs/design.md` is the design and `docs/plan.md` the build plan.
 
 ## Running it
