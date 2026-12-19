@@ -1,6 +1,38 @@
+using Smolt.Modules;
 using Smolt.Runtime;
 
 namespace Delve.Engine;
+
+/// <summary>
+/// What a mod gives <c>monster(id, { ... })</c>. Smolt builds it from the map, refusing a key it
+/// has no place for, so the editor completes the keys and types <c>act</c>'s parameters.
+/// </summary>
+public sealed record MonsterDefinition(
+    [property: Doc("The one character it is drawn as.")] string Glyph,
+    [property: Doc("Its health when it appears, from 1 to 999.")] int Hp,
+    [property: Doc("Its colour's name, such as \"green\".")] string Colour = "white",
+    [property: Doc("The damage its attacks do, from 0 to 999.")] int Attack = 0,
+    [property: Doc("How many times it acts a turn, from 1 to 3.")] int Speed = 1,
+    [property: Doc("Its turn: act(me, world). Without it, it stands still.")]
+        Func<Monster, World, object?>? Act = null
+);
+
+/// <summary>What a mod gives <c>item(id, { ... })</c>.</summary>
+public sealed record ItemDefinition(
+    [property: Doc("Its name, as the game's messages say it.")] string Name,
+    [property: Doc("The one character it is drawn as.")] string Glyph,
+    [property: Doc("Its colour's name, such as \"green\".")] string Colour = "white",
+    [property: Doc("Using it: onUse(item, user, world); returning true uses it up.")]
+        Func<Item, Actor, World, bool?>? OnUse = null,
+    [property: Doc("Picking it up: onPickUp(item, who, world).")]
+        Action<Item, Actor, World>? OnPickUp = null
+);
+
+/// <summary>What a mod gives <c>generator({ ... })</c>.</summary>
+public sealed record GeneratorDefinition(
+    [property: Doc("Builds a floor: generate(level), placing the player and the stairs.")]
+        Func<LevelBuilder, object?> Generate
+);
 
 /// <summary>A kind of monster, as a mod registers it with <c>monster(id, { ... })</c>.</summary>
 public sealed record MonsterKind(
@@ -10,7 +42,7 @@ public sealed record MonsterKind(
     int MaxHp,
     int Attack,
     int Speed,
-    ScriptValue? Act
+    Func<Monster, World, object?>? Act
 );
 
 /// <summary>A kind of item, as a mod registers it with <c>item(id, { ... })</c>.</summary>
@@ -19,12 +51,12 @@ public sealed record ItemKind(
     string Name,
     string Glyph,
     string Colour,
-    ScriptValue? OnUse,
-    ScriptValue? OnPickUp
+    Func<Item, Actor, World, bool?>? OnUse,
+    Action<Item, Actor, World>? OnPickUp
 );
 
 /// <summary>The dungeon generator, as a mod registers it with <c>generator({ generate: ... })</c>.</summary>
-public sealed record GeneratorKind(ScriptValue Generate);
+public sealed record GeneratorKind(Func<LevelBuilder, object?> Generate);
 
 /// <summary>Everything one mod file registered in one run of it.</summary>
 public sealed record Registrations(

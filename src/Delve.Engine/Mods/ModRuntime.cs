@@ -154,13 +154,13 @@ public sealed class ModRuntime : IModHooks
     public void Act(Monster monster)
     {
         if (monster.Definition?.Act is { } act)
-            Call(Content.FileOfMonster(monster.Kind), act, monster, World);
+            Call(Content.FileOfMonster(monster.Kind), act, () => act(monster, World));
     }
 
     public void Raise(string evt, params object?[] args)
     {
         foreach ((string file, ScriptValue handler) in Content.HooksWithFiles(evt).ToArray())
-            Call(file, handler, [.. args, World]);
+            Call(file, handler, () => smolt.Call(handler, [.. args, World]));
     }
 
     public bool Use(Item item, Actor user)
@@ -170,13 +170,17 @@ public sealed class ModRuntime : IModHooks
             World.Message($"You can't use the {item.Name}.");
             return false;
         }
-        return Call(Content.FileOfItem(item.Kind), onUse, item, user, World) is true;
+        return Call(Content.FileOfItem(item.Kind), onUse, () => onUse(item, user, World)) is true;
     }
 
     public void PickedUp(Item item, Actor user)
     {
         if (Content.Item(item.Kind)?.OnPickUp is { } onPickUp)
-            Call(Content.FileOfItem(item.Kind), onPickUp, item, user, World);
+            Call(Content.FileOfItem(item.Kind), onPickUp, () =>
+            {
+                onPickUp(item, user, World);
+                return null;
+            });
     }
 
     public void Generate(World world, int level)
@@ -186,7 +190,7 @@ public sealed class ModRuntime : IModHooks
         {
             LevelBuilder builder = new(level, world.Random);
             string file = Content.FileOfGenerator ?? "?";
-            Call(file, generator.Generate, builder);
+            Call(file, generator.Generate, () => generator.Generate(builder));
             builder.Built = true;
             string? invalid = lastCallFailed ? null : Invalid(builder);
             if (invalid != null)
@@ -315,7 +319,10 @@ public sealed class ModRuntime : IModHooks
         );
 
     // Calls a mod's function for the game; an error is reported on the file, and gives nil.
-    private object? Call(string? file, ScriptValue function, params object?[] arguments)
+    // The function is a hook's ScriptValue or a definition's delegate, which Smolt runs as it
+    // would smolt.Call: with the limits, and failing with a ScriptException. It is the key for
+    // not calling a failed function again this turn.
+    private object? Call(string? file, object function, Func<object?> call)
     {
         lastCallFailed = true;
         int turn = world?.Turn ?? -1;
@@ -329,7 +336,7 @@ public sealed class ModRuntime : IModHooks
         failedThisTurn.Add(function);
         try
         {
-            object? result = smolt.Call(function, arguments);
+            object? result = call();
             failedThisTurn.Remove(function);
             lastCallFailed = false;
             return result;
