@@ -45,8 +45,8 @@ registering the same kind is edited.
 
 A broken mod can't break the game. A runtime error is shown above the editor with its file, line
 and calls, and that kind of monster skips the rest of the turn; a runaway loop stops at 200,000
-steps (64 MB of memory, 250 calls deep); mods can't reach files, the network or .NET, and can't
-`sleep`. Mods register content only as a file loads, never during play. A file with errors
+steps (64 MB of memory, 250 calls deep, and lists and maps nest no deeper); a list that holds
+itself prints as `[1, [...]]`; mods can't reach files, the network or .NET, and can't `sleep`. Mods register content only as a file loads, never during play. A file with errors
 leaves its last good version running, after a reload too. Your edits are kept in the browser, with
 "Reset file" and "Reset all" to go back.
 
@@ -76,7 +76,8 @@ The places to read, in order:
 - `web/`: the page, the workers and the editor (CodeMirror, adapted from Smolt's playground).
 
 `docs/findings.md` lists what building this found awkward or missing in Smolt 0.17.0, all
-fixed in 0.18.0, with what changed here, and the measurements (a turn with 20 scripted monsters takes about 1 ms in
+fixed in 0.18.0, with what changed here, one found later and fixed in 0.19.2, and the
+measurements (a turn with 20 scripted monsters takes about 1 ms in
 the browser). `docs/design.md` is the design and `docs/plan.md` the build plan.
 
 ## Running it
