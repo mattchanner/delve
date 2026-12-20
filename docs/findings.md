@@ -90,6 +90,17 @@ those errors as scripts write them (`hp`, not `Hp`).
    **Fixed in 0.18.0:** `IScriptContext.Reserve(bytes)`. Delve's map constructor stays
    internal, so nothing in Delve needs it yet.
 
+10. **A value that holds itself crashes the game.** Found after the first playable, in Smolt
+    rather than through Delve: on 0.19.0, `let a = [1]` then `a.add(a)` and `print(a)`, in a mod or
+    typed at the console, overflowed the stack, which ends the process (the game worker, in a
+    browser). Comparing two such lists, or using one as a map key, did the same, and so could a
+    list nested a few hundred deep in place. No limit Delve sets could stop it, and it broke the
+    first anti-goal in `design.md`.
+    **Fixed in 0.19.2:** a list, set or map inside itself prints as `[1, [...]]` and hashes,
+    and printing, comparing or writing as JSON counts each level of nesting towards the call
+    depth (250 in a browser), so the rest is an ordinary runtime error. Nothing in Delve changed
+    but the version; `ReviewFixTests` pins it.
+
 ## Suggested order for Smolt
 
 Done: Smolt 0.18.0 took them in this order (#8, then #4, #5, #1, #9, then #3 and #6, then #7

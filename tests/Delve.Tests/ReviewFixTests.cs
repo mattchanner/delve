@@ -61,6 +61,39 @@ public class ReviewFixTests
         Assert.Contains(runtime.Problems, p => p.File == GoblinPath && p.IsRuntime);
     }
 
+    [Fact]
+    public void A_list_that_holds_itself_doesnt_crash_the_game()
+    {
+        ModRuntime runtime = Start(
+            (
+                GoblinPath,
+                """
+                fun act(me, world) {
+                    let a = [1]
+                    a.add(a)
+                    let b = [1]
+                    b.add(b)
+                    world.message("${a}")
+                    world.message("${a == b}")
+                }
+                monster("goblin", { glyph: "g", hp: 7, act: act })
+                """
+            )
+        );
+        World world = runtime.World;
+        world.SpawnAt("goblin", NextToPlayer(world));
+
+        Assert.Equal("[1, [...]]", runtime.Evaluate("let a = [1]\na.add(a)\na").Trim());
+        world.PlayerTurn(new WaitCommand());
+
+        Assert.Contains("[1, [...]]", world.Log);
+        Assert.Contains(
+            runtime.Problems,
+            p => p.File == GoblinPath && p.Message.Contains("nested too deeply to compare")
+        );
+        Assert.False(world.IsOver);
+    }
+
     // --- Registering only while a file loads ---------------------------------------------------
 
     [Fact]
