@@ -87,9 +87,8 @@ public class ReviewFixTests
         world.PlayerTurn(new WaitCommand());
 
         Assert.Contains("[1, [...]]", world.Log);
-        Assert.Contains(
-            runtime.Problems,
-            p => p.File == GoblinPath && p.Message.Contains("nested too deeply to compare")
+        Assert.Contains(runtime.Problems, p =>
+            p.File == GoblinPath && p.Message.Contains("nested too deeply to compare")
         );
         Assert.False(world.IsOver);
     }
